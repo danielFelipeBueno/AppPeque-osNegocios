@@ -3,8 +3,8 @@ export const NEGOCIO = {
   nombre: 'Alejandría',
   lema: 'La biblioteca de la belleza por catálogo',
   // Número de WhatsApp en formato internacional sin "+" ni espacios.
-  whatsapp: '573000000000',
-  whatsappVisible: '+57 300 000 0000',
+  whatsapp: '573162945869',
+  whatsappVisible: '+57 316 294 5869',
   ciudadBase: 'Bogotá',
   instagram: 'https://instagram.com/',
   tiktok: 'https://tiktok.com/',
