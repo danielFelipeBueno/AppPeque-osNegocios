@@ -36,3 +36,21 @@ export const CATALOGOS = {
   avon: { nombre: 'Avon · Ciclo 17-B 2026', url: 'https://short.natura.com/uLKCC3G' },
   yanbal: { nombre: 'Yanbal · Campaña 13 2026', url: 'https://nuevasrevistas.com/co/catalogo-yanbal-campana-13/' },
 };
+
+/**
+ * Estrellas de Alejandría (programa de puntos).
+ * Se ganan con cada pedido entregado y se canjean por productos del catálogo especial (/estrellas).
+ * La consultora lleva la libreta: una hoja con dos columnas, `codigo` y `estrellas`.
+ */
+export const ESTRELLAS = {
+  porCada: 10_000, // 1 estrella por cada $10.000 del total pagado
+  valor: 500, // a cuántos pesos equivale 1 estrella al poner precio a los premios (≈ 5 % de retorno)
+  bienvenida: 5, // de regalo con el primer pedido entregado
+  referido: 10, // para quien recomienda, cuando su referida recibe su primer pedido
+  vigenciaMeses: 12,
+  /**
+   * Enlace CSV de la libreta en Google Sheets (Archivo → Compartir → Publicar en la web → CSV).
+   * Vacío: se usa public/estrellas.csv.
+   */
+  libretaCSV: '',
+};

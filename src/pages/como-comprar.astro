@@ -1,6 +1,6 @@
 ---
 import Prosa from '../layouts/Prosa.astro';
-import { PROMOS, NEGOCIO } from '../data/config';
+import { PROMOS, NEGOCIO, ESTRELLAS } from '../data/config';
 import { cop, url } from '../lib/format';
 ---
 <Prosa title="Cómo Comprar Natura, Avon y Yanbal por WhatsApp | Alejandría" description="Arma tu pedido, envíalo por WhatsApp y recíbelo en casa. Así funciona comprar en Alejandría, paso a paso." h1="Cómo comprar" antetitulo="Guía rápida">
@@ -13,6 +13,7 @@ import { cop, url } from '../lib/format';
     <li><strong>{PROMOS.descuentoPct}% de descuento</strong> si tu pedido suma {cop(PROMOS.descuentoDesde)} o más y lo recibes en {PROMOS.descuentoZona}.</li>
   </ul>
   <p>La barra de tu pedido te dice exactamente cuánto te falta para cada beneficio.</p>
+  <p>Además, cada pedido suma <a href={url('estrellas')}>Estrellas de Alejandría</a>: 1 por cada {cop(ESTRELLAS.porCada)}, para canjear por productos del catálogo especial.</p>
   <h2>3. Envíalo por WhatsApp</h2>
   <p>Escribe tu nombre, barrio y forma de pago, y toca «Enviar pedido por WhatsApp». Se abre el chat con tu pedido ya escrito: solo tienes que enviarlo.</p>
   <h2>4. Te confirmo y lo recibes</h2>

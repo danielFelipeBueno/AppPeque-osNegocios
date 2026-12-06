@@ -53,6 +53,14 @@ python3 scripts/miniaturas.py --natura natura.pdf --avon avon.pdf --yanbal carpe
 
 Campos: `id`, `code`, `brand`, `name`, `line`, `type`, `category` (`perfumeria`, `rostro`, `cuerpo`, `maquillaje`, `cabello`, `ninos`, `hombre-cuidado`, `joyeria`, `hogar`, `accesorios`), `family`, `gender`, `size`, `priceRegular`, `priceCatalog`, `promo`, `isKit`, `includes`, `page`, `variants`…
 
+## Estrellas de Alejandría (programa de puntos)
+
+- Reglas en `src/data/config.ts` → `ESTRELLAS`: 1 estrella por cada $10.000 pagados, 5 de bienvenida, 10 por referida; 1 estrella ≈ $500 al poner precio a los premios.
+- Catálogo especial en `src/data/recompensas.ts`: lista de `id` de productos (el costo en estrellas se calcula solo, o se fija a mano) y premios propios (`EXTRAS`).
+- Cada celular recibe un código `EST-XXXXX` que viaja en el mensaje de WhatsApp de cada pedido, junto con las estrellas ganadas y los canjes.
+- **La libreta**: un archivo con dos columnas, `codigo,estrellas`. Lo más fácil es una hoja de Google Sheets publicada como CSV (Archivo → Compartir → Publicar en la web → CSV) y pegar el enlace en `ESTRELLAS.libretaCSV`; así se actualiza desde el celular sin volver a publicar el sitio. Si se deja vacío, se lee `public/estrellas.csv`.
+- En la hoja va **solo** el código y el saldo (nada de nombres ni teléfonos): es pública. El canje se confirma siempre por el WhatsApp que usa ese código.
+
 ## Desarrollo
 
 ```bash

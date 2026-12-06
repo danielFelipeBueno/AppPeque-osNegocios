@@ -3,7 +3,8 @@ import Base from '../layouts/Base.astro';
 import Ficha from '../components/Ficha.astro';
 import Faq from '../components/Faq.astro';
 import { PRODUCTOS, MARCAS, numFicha, destacado } from '../data/catalogo';
-import { NEGOCIO, PROMOS, CICLO } from '../data/config';
+import { NEGOCIO, PROMOS, CICLO, ESTRELLAS } from '../data/config';
+import { PREMIOS } from '../data/recompensas';
 import { botellaSVG } from '../lib/botella';
 import { cop, url } from '../lib/format';
 
@@ -159,6 +160,21 @@ const faqs = [
         <div class="cmp-fila"><span>+ {PROMOS.descuentoPct}% si tu pedido pasa de {cop(PROMOS.descuentoDesde)} en Bogotá</span><strong class="verde">{cop(Math.round(ejemplo.price * (1 - PROMOS.descuentoPct / 100)))}</strong></div>
         <div class="cmp-total">Ahorras hasta <strong>{cop(ejemplo.priceList - Math.round(ejemplo.price * (1 - PROMOS.descuentoPct / 100)))}</strong> en un solo perfume</div>
       </div>
+    </div>
+  </section>
+
+  <!-- ESTRELLAS -->
+  <section class="seccion" style="padding-top:0">
+    <div class="envoltura">
+      <a class="estrellas-banda" href={url('estrellas')}>
+        <span class="eb-num">★</span>
+        <span>
+          <span class="antetitulo" style="color:var(--oro-claro)">Estrellas de Alejandría</span>
+          <strong>Cada pedido suma estrellas. Cámbialas por productos gratis.</strong>
+          <span class="eb-sub">★1 por cada {cop(ESTRELLAS.porCada)} · ★{ESTRELLAS.bienvenida} de bienvenida · premios desde ★{Math.min(...PREMIOS.map((p) => p.estrellas))}</span>
+        </span>
+        <span class="eb-ir">Ver el catálogo especial →</span>
+      </a>
     </div>
   </section>
 

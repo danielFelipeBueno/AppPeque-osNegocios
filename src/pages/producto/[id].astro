@@ -3,6 +3,8 @@ import Base from '../../layouts/Base.astro';
 import Ficha from '../../components/Ficha.astro';
 import { PRODUCTOS, MARCAS, CATEGORIAS, FAMILIAS, ahorro, ahorroPct, numFicha, nombreVariante, type Producto } from '../../data/catalogo';
 import { NEGOCIO, PROMOS, CICLO, CATALOGOS } from '../../data/config';
+import { estrellasGanadas } from '../../lib/estrellas';
+import { PREMIOS } from '../../data/recompensas';
 import fs from 'node:fs';
 import { botellaSVG } from '../../lib/botella';
 import { cop, url } from '../../lib/format';
@@ -20,6 +22,8 @@ const ld = {
   brand: { '@type': 'Brand', name: marca.nombre }, category: CATEGORIAS[p.category], sku: p.id,
   offers: { '@type': 'Offer', priceCurrency: 'COP', price: p.price, availability: 'https://schema.org/InStock', url: new URL(url(`producto/${p.id}`), Astro.site).toString(), seller: { '@type': 'Organization', name: NEGOCIO.nombre } },
 };
+const ganas = estrellasGanadas(p.price);
+const premio = PREMIOS.find((x) => x.id === p.id);
 const waTexto = `¡Hola Alejandría! Tengo una pregunta sobre ${p.name} (${marca.nombre}) 📚`;
 ---
 <Base title={`${p.name} ${marca.nombre}${p.size ? ' ' + p.size : ''}: precio y pedido en Bogotá | Alejandría`} description={`${p.name} de ${marca.nombre} a ${cop(p.price)} (catálogo ${cop(p.priceList)}). ${p.desc} Pide por WhatsApp, envío gratis desde ${cop(PROMOS.envioGratisDesde)}.`} jsonld={ld}>
@@ -53,6 +57,9 @@ const waTexto = `¡Hola Alejandría! Tengo una pregunta sobre ${p.name} (${marca
           <div><span class="mono">Precio Alejandría</span><strong>{cop(p.price)}</strong></div>
           <div class="ahorra">Ahorras {cop(ahorro(p))}</div>
         </div>
+        <p class="pdp-estrellas">
+          <a href={url('estrellas')}>★ {ganas > 0 ? `Sumas ${ganas} ${ganas === 1 ? 'estrella' : 'estrellas'} con este producto` : 'Suma estrellas con tus pedidos'}{premio && ` · o llévatelo gratis con ★${premio.estrellas}`}</a>
+        </p>
         {p.variants && (
           <fieldset class="variantes" data-variantes>
             <legend class="mono">Elige {nombreVariante(p)} · {p.variants.length} opciones</legend>
@@ -119,6 +126,8 @@ const waTexto = `¡Hola Alejandría! Tengo una pregunta sobre ${p.name} (${marca
   .datos dt { font-family: var(--f-mono); font-size: .7rem; text-transform: uppercase; letter-spacing: .1em; color: var(--tinta-suave); }
   .datos dd { margin: 0; font-weight: 600; }
   .pdp-precio { display: flex; flex-wrap: wrap; gap: 1.5rem; align-items: flex-end; padding: 1.2rem; background: var(--papel); border-radius: var(--r); border: 1px dashed rgba(30,42,68,.25); }
+  .pdp-estrellas { margin: .7rem 0 0; font-size: .92rem; }
+  .pdp-estrellas a { color: var(--tinta); text-decoration-color: var(--oro); text-underline-offset: 3px; }
   .pdp-precio div { display: flex; flex-direction: column; }
   .pdp-precio s { color: var(--tinta-suave); font-size: 1.1rem; }
   .pdp-precio strong { font-family: var(--f-titulo); font-size: 2.2rem; font-weight: 600; line-height: 1; color: var(--terracota); }

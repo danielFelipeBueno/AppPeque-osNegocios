@@ -1,0 +1,231 @@
+---
+import Base from '../layouts/Base.astro';
+import Faq from '../components/Faq.astro';
+import { PREMIOS, EXTRAS } from '../data/recompensas';
+import { ESTRELLAS, NEGOCIO } from '../data/config';
+import { MARCAS } from '../data/catalogo';
+import { botellaSVG } from '../lib/botella';
+import { cop, url } from '../lib/format';
+
+const grupos = [
+  { titulo: 'Pequeños placeres', sub: 'Tu primer canje llega rápido', premios: PREMIOS.filter((p) => p.estrellas <= 30) },
+  { titulo: 'Favoritos de la casa', sub: 'Para darte un gusto', premios: PREMIOS.filter((p) => p.estrellas > 30 && p.estrellas <= 50) },
+  { titulo: 'Tesoros de la biblioteca', sub: 'Lo que vale la pena esperar', premios: PREMIOS.filter((p) => p.estrellas > 50) },
+];
+const extras = EXTRAS.map((e) => ({ ...e, brand: 'alejandria', code: '', line: '', size: '', priceList: 0, price: 0, family: null, gender: 'unisex' }));
+const premiosCliente = Object.fromEntries(
+  [...PREMIOS, ...extras].map((p) => [p.id, { id: p.id, code: p.code, brand: p.brand, name: p.name, line: p.line, category: p.category, family: p.family, gender: p.gender, size: p.size, priceList: 0, price: 0, color: p.color, estrellas: p.estrellas }]),
+);
+const minimo = Math.min(...PREMIOS.map((p) => p.estrellas), ...EXTRAS.map((e) => e.estrellas));
+const pesosPrimerPremio = (minimo - ESTRELLAS.bienvenida) * ESTRELLAS.porCada;
+
+const faqs = [
+  { q: '¿Cómo gano estrellas?', a: `Con cada pedido entregado sumas 1 estrella por cada ${cop(ESTRELLAS.porCada)} del total pagado. Con tu primer pedido te regalamos ${ESTRELLAS.bienvenida} estrellas de bienvenida, y si alguien compra con tu enlace de invitación, ganas ${ESTRELLAS.referido} estrellas cuando reciba su primer pedido.` },
+  { q: '¿Dónde veo mis estrellas?', a: 'En esta página, en «Tu libreta». Las estrellas aparecen cuando el pedido ya fue entregado y pagado; normalmente en uno o dos días.' },
+  { q: '¿Cómo canjeo?', a: 'Toca «Canjear» en el premio que quieras: queda en tu pedido como canje y no suma al precio. Envías el pedido por WhatsApp como siempre y te confirmo el saldo antes de entregar. Puedes pedir solo el premio o sumarlo a una compra.' },
+  { q: '¿Necesito registrarme?', a: `No. Tu código de estrellas se crea solo en tu celular y viaja en cada pedido por WhatsApp. Si cambias de celular, escribe tu código en «Tu libreta» y listo. Si lo pierdes, escríbeme desde el mismo número de WhatsApp de tus pedidos y te lo recuerdo.` },
+  { q: '¿Las estrellas se vencen?', a: `Sí, ${ESTRELLAS.vigenciaMeses} meses después de ganarlas. No son dinero, no se pueden cambiar por efectivo ni transferir, y los premios están sujetos a disponibilidad: si un premio se agota, te ofrezco otro de igual valor en estrellas.` },
+];
+---
+<Base title="Estrellas de Alejandría: acumula y canjea productos Natura, Avon y Yanbal" description={`Gana 1 estrella por cada ${cop(ESTRELLAS.porCada)} en tus pedidos y canjéalas por perfumes, maquillaje y cuidado del catálogo especial. Sin registro, todo por WhatsApp.`}>
+  <div class="envoltura migas"><a href={url()}>Inicio</a> / Estrellas</div>
+
+  <section class="est-hero">
+    <div class="envoltura est-hero-grid">
+      <div>
+        <p class="antetitulo">Programa de lealtad</p>
+        <h1>Estrellas de Alejandría</h1>
+        <p class="lead">Cada pedido deja estrellas en tu libreta. Júntalas y cámbialas por productos del <strong>catálogo especial</strong>: sin registro, sin tarjetas, todo por WhatsApp.</p>
+        <ul class="est-reglas">
+          <li><strong>★1</strong><span>por cada {cop(ESTRELLAS.porCada)} en tus pedidos</span></li>
+          <li><strong>★{ESTRELLAS.bienvenida}</strong><span>de bienvenida con tu primer pedido</span></li>
+          <li><strong>★{ESTRELLAS.referido}</strong><span>por cada amiga que compre con tu enlace</span></li>
+        </ul>
+        <a class="btn btn-primario" href="#catalogo-especial">Ver el catálogo especial</a>
+      </div>
+
+      <aside class="libreta" aria-labelledby="libreta-t">
+        <p class="libreta-ante">Tu libreta</p>
+        <h2 id="libreta-t" class="libreta-saldo"><span data-l-saldo>★ —</span></h2>
+        <p class="libreta-estado" data-l-estado>Cargando tu libreta…</p>
+        <div class="libreta-barra" aria-hidden="true"><span data-l-barra style="--p:0%"></span></div>
+        <p class="libreta-sig" data-l-sig></p>
+        <div class="libreta-codigo">
+          <span>Tu código</span>
+          <strong class="mono" data-l-codigo>EST-·····</strong>
+        </div>
+        <div class="libreta-acciones">
+          <button class="btn btn-tinta btn-peq" type="button" data-l-invitar>Invitar amigas · ★{ESTRELLAS.referido}</button>
+          <details class="libreta-otro">
+            <summary>¿Ya tienes un código en otro celular?</summary>
+            <form data-l-form>
+              <input class="campo" name="codigo" placeholder="EST-XXXXX" autocomplete="off" aria-label="Tu código de estrellas" required />
+              <button class="btn btn-linea btn-peq" type="submit">Usar este código</button>
+            </form>
+          </details>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="seccion" style="padding-top:2rem">
+    <div class="envoltura">
+      <p class="antetitulo">Así funciona</p>
+      <h2>Tres pasos, ninguna contraseña</h2>
+      <ol class="est-pasos">
+        <li><strong>Pide como siempre.</strong> Tu código viaja solo en el mensaje de WhatsApp de cada pedido.</li>
+        <li><strong>Recibe y suma.</strong> Cuando tu pedido se entrega, anoto tus estrellas en la libreta. Con {cop(pesosPrimerPremio > 0 ? pesosPrimerPremio : ESTRELLAS.porCada)} en pedidos ya alcanzas tu primer premio.</li>
+        <li><strong>Canjea.</strong> Elige un premio, toca «Canjear» y envía el pedido. Te lo entrego con tu próxima compra o solo.</li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="seccion est-catalogo" id="catalogo-especial">
+    <div class="envoltura">
+      <p class="antetitulo">Catálogo especial</p>
+      <h2>Lo que puedes llevarte con estrellas</h2>
+      <p class="lead">Productos originales de los catálogos vigentes de Natura, Avon y Yanbal. El número dorado es lo que cuesta en estrellas.</p>
+
+      {grupos.filter((g) => g.premios.length).map((g) => (
+        <>
+          <h3 class="est-grupo">{g.titulo} <span>{g.sub}</span></h3>
+          <div class="rejilla">
+            {g.premios.map((p) => (
+              <article class="ficha premio" style={`--c:${p.color}`}>
+                <a class="ficha-img" href={url(`producto/${p.id}`)} aria-label={p.name} tabindex="-1">
+                  <span class="ficha-num">Cód. {p.code}</span>
+                  <span class="premio-costo">★{p.estrellas}</span>
+                  <Fragment set:html={botellaSVG(p)} />
+                </a>
+                <div class="ficha-cuerpo">
+                  <span class="ficha-marca">{MARCAS[p.brand].nombre}</span>
+                  <h4 class="ficha-nombre"><a href={url(`producto/${p.id}`)}>{p.name}</a></h4>
+                  <span class="ficha-meta">{p.size}{p.size && ' · '}vale {cop(p.priceList)} en catálogo</span>
+                  <button class="btn btn-oro btn-bloque" type="button" data-canjear={p.id} data-costo={p.estrellas}>Canjear</button>
+                </div>
+              </article>
+            ))}
+          </div>
+        </>
+      ))}
+
+      <h3 class="est-grupo">Detalles de la casa <span>Premios que no vienen en ningún catálogo</span></h3>
+      <div class="rejilla">
+        {extras.map((p) => (
+          <article class="ficha premio" style={`--c:${p.color}`}>
+            <div class="ficha-img"><span class="premio-costo">★{p.estrellas}</span><Fragment set:html={botellaSVG(p)} /></div>
+            <div class="ficha-cuerpo">
+              <span class="ficha-marca">{NEGOCIO.nombre}</span>
+              <h4 class="ficha-nombre">{p.name}</h4>
+              <span class="ficha-meta">{p.desc}</span>
+              <button class="btn btn-oro btn-bloque" type="button" data-canjear={p.id} data-costo={p.estrellas}>Canjear</button>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <Faq faqs={faqs} titulo="Preguntas sobre las estrellas" />
+
+  <script type="application/json" id="premios-datos" set:html={JSON.stringify({ premios: premiosCliente, minimo })} />
+  <script>
+    import { agregarCanje, abrirCajon, estrellasEnCanje } from '../lib/carrito-cliente';
+    import { miCodigo, saldo, usarCodigo, codigoValido, formatoCodigo } from '../lib/estrellas-cliente';
+    import { compartirEnlace } from '../lib/compartir';
+
+    const { premios } = JSON.parse(document.getElementById('premios-datos')!.textContent!);
+    const costos = Object.values(premios as Record<string, { estrellas: number }>).map((p) => p.estrellas).sort((a, b) => a - b);
+    const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!;
+
+    async function pintarLibreta() {
+      const codigo = miCodigo()!;
+      $('[data-l-codigo]').textContent = codigo;
+      const s = await saldo(codigo);
+      const n = s ?? 0;
+      $('[data-l-saldo]').textContent = `★${n}`;
+      $('[data-l-estado]').textContent = s === null
+        ? 'Aún no tienes estrellas confirmadas. Aparecen cuando recibes tu primer pedido.'
+        : `estrellas confirmadas${estrellasEnCanje() ? ` · ★${estrellasEnCanje()} en tu pedido actual` : ''}`;
+      const sig = costos.find((c) => c > n);
+      $<HTMLElement>('[data-l-barra]').style.setProperty('--p', `${sig ? Math.round((n / sig) * 100) : 100}%`);
+      $('[data-l-sig]').textContent = sig
+        ? `Te faltan ★${sig - n} para tu próximo premio`
+        : '¡Te alcanza para cualquier premio del catálogo especial!';
+      document.querySelectorAll<HTMLButtonElement>('[data-canjear]').forEach((b) => b.classList.toggle('alcanza', Number(b.dataset.costo) <= n));
+    }
+    pintarLibreta();
+    document.addEventListener('estrellas:codigo', pintarLibreta);
+    document.addEventListener('carrito:cambio', pintarLibreta);
+
+    $<HTMLFormElement>('[data-l-form]').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const campo = (e.target as HTMLFormElement).elements.namedItem('codigo') as HTMLInputElement;
+      if (!codigoValido(campo.value)) { campo.setCustomValidity('El código tiene 5 letras o números, como EST-7K3P9'); campo.reportValidity(); campo.setCustomValidity(''); return; }
+      usarCodigo(campo.value);
+      campo.value = formatoCodigo(campo.value);
+      (campo.closest('details') as HTMLDetailsElement).open = false;
+    });
+
+    $('[data-l-invitar]').addEventListener('click', () => {
+      const base = document.documentElement.dataset.base || '/';
+      const enlace = new URL(`${base}?ref=${miCodigo()}`, location.origin).toString();
+      compartirEnlace({
+        title: 'Alejandría · Natura, Avon y Yanbal',
+        text: 'Te recomiendo Alejandría: Natura, Avon y Yanbal más baratos que el catálogo, con pedido por WhatsApp ✨',
+        url: enlace,
+      }, $('[data-l-invitar]'));
+    });
+
+    document.addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLElement>('[data-canjear]');
+      if (!b) return;
+      agregarCanje(premios[b.dataset.canjear!]);
+      abrirCajon();
+    });
+  </script>
+</Base>
+
+<style>
+  .est-hero { padding: 1.5rem 0 2rem; }
+  .est-hero-grid { display: grid; gap: 2rem; align-items: start; }
+  @media (min-width: 900px) { .est-hero-grid { grid-template-columns: 1.15fr .85fr; gap: 3.5rem; } }
+  .est-hero h1 { font-size: clamp(2.3rem, 6vw, 4rem); line-height: 1; margin: .2rem 0 1rem; }
+  .est-reglas { list-style: none; padding: 0; margin: 1.5rem 0; display: grid; gap: .6rem; }
+  .est-reglas li { display: flex; gap: 1rem; align-items: baseline; border-bottom: 1px dashed rgba(30,42,68,.2); padding-bottom: .55rem; }
+  .est-reglas strong { font-family: var(--f-titulo); font-size: 1.7rem; color: var(--oro); min-width: 3.2ch; font-weight: 600; }
+
+  .libreta {
+    position: relative; background: var(--tinta); color: var(--pergamino); border-radius: var(--r-lg); padding: 1.6rem 1.5rem 1.4rem;
+    box-shadow: var(--sombra-alta); overflow: hidden;
+    background-image: radial-gradient(circle at 85% 10%, rgba(230,212,168,.22) 0 2px, transparent 3px), radial-gradient(circle at 70% 30%, rgba(230,212,168,.18) 0 1.5px, transparent 2.5px), radial-gradient(circle at 92% 45%, rgba(230,212,168,.2) 0 1px, transparent 2px), radial-gradient(circle at 60% 8%, rgba(230,212,168,.16) 0 1px, transparent 2px);
+  }
+  .libreta-ante { font-family: var(--f-mono); font-size: .72rem; letter-spacing: .16em; text-transform: uppercase; color: var(--oro-claro); margin: 0; }
+  .libreta-saldo { font-family: var(--f-titulo); font-size: clamp(3rem, 9vw, 4.2rem); color: var(--oro-claro); margin: .2rem 0 0; line-height: 1; }
+  .libreta-estado { margin: .3rem 0 1rem; font-size: .92rem; opacity: .85; }
+  .libreta-barra { height: 8px; border-radius: 99px; background: rgba(255,255,255,.12); overflow: hidden; }
+  .libreta-barra span { display: block; height: 100%; width: var(--p); background: linear-gradient(90deg, var(--oro), var(--oro-claro)); transition: width .6s ease; }
+  .libreta-sig { font-size: .88rem; margin: .5rem 0 1.2rem; color: var(--oro-claro); }
+  .libreta-codigo { display: flex; justify-content: space-between; align-items: center; border: 1px dashed rgba(230,212,168,.45); border-radius: 10px; padding: .7rem .9rem; margin-bottom: 1rem; }
+  .libreta-codigo span { font-size: .8rem; opacity: .8; }
+  .libreta-codigo strong { font-size: 1.15rem; letter-spacing: .08em; color: #fff; }
+  .libreta-acciones { display: grid; gap: .8rem; }
+  .libreta .btn-tinta { background: var(--oro-claro); color: var(--tinta); }
+  .libreta-otro summary { cursor: pointer; font-size: .88rem; opacity: .85; }
+  .libreta-otro form { display: flex; gap: .5rem; margin-top: .6rem; }
+  .libreta-otro .campo { margin: 0; text-transform: uppercase; }
+  .libreta-otro .btn-linea { border-color: var(--oro-claro); color: var(--oro-claro); white-space: nowrap; }
+
+  .est-pasos { counter-reset: p; list-style: none; padding: 0; display: grid; gap: 1rem; margin-top: 1.5rem; }
+  @media (min-width: 800px) { .est-pasos { grid-template-columns: repeat(3, 1fr); } }
+  .est-pasos li { counter-increment: p; background: var(--papel); border-radius: var(--r); padding: 1.2rem 1.2rem 1.3rem; box-shadow: var(--sombra); }
+  .est-pasos li::before { content: counter(p, upper-roman); display: block; font-family: var(--f-titulo); font-size: 1.6rem; color: var(--oro); margin-bottom: .3rem; }
+
+  .est-catalogo { background: var(--pergamino-2); }
+  .est-grupo { font-size: 1.5rem; margin: 2.5rem 0 1rem; display: flex; flex-wrap: wrap; gap: .3rem 1rem; align-items: baseline; }
+  .est-grupo span { font-family: var(--f-mono); font-size: .72rem; letter-spacing: .12em; text-transform: uppercase; color: var(--tinta-suave); font-weight: 400; }
+  .premio-costo { position: absolute; top: .55rem; right: .55rem; background: var(--tinta); color: var(--oro-claro); font-family: var(--f-titulo); font-weight: 600; font-size: 1.05rem; border-radius: 99px; padding: .2rem .65rem; z-index: 1; }
+  .premio .ficha-nombre { font-size: 1.02rem; }
+  .btn-oro { background: transparent; border-color: var(--oro); color: var(--tinta); margin-top: auto; }
+  .btn-oro.alcanza { background: var(--oro); color: var(--tinta); border-color: var(--oro); }
+</style>

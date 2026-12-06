@@ -317,3 +317,16 @@ details.faq p { margin: .8rem 0 0; color: var(--tinta-2); }
 @keyframes pulso { 50% { transform: scale(1.05); } }
 .ficha-promo { position: absolute; left: .55rem; bottom: .55rem; background: var(--tinta); color: var(--oro-claro); border-radius: 6px; font-size: .68rem; font-weight: 700; padding: .2rem .45rem; max-width: calc(100% - 1.1rem); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ficha-nombre { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+
+/* Estrellas en el cajón */
+.meta-estrellas { background: var(--tinta); color: var(--pergamino); border-color: transparent; }
+.meta-estrellas strong { color: var(--oro-claro); }
+.meta-estrellas em { color: #f3b7a3; font-style: normal; }
+.linea-canje { background: color-mix(in srgb, var(--oro) 12%, transparent); border-radius: 10px; }
+.linea-canje > strong { color: var(--oro); font-family: var(--f-titulo); }
+.estrellas-banda { display: grid; gap: 1rem; align-items: center; text-decoration: none; color: var(--pergamino); background: var(--tinta); border-radius: var(--r-lg); padding: 1.6rem 1.5rem; box-shadow: var(--sombra-alta); background-image: radial-gradient(circle at 90% 20%, rgba(230,212,168,.25) 0 2px, transparent 3px), radial-gradient(circle at 75% 70%, rgba(230,212,168,.2) 0 1.5px, transparent 2.5px), radial-gradient(circle at 60% 15%, rgba(230,212,168,.18) 0 1px, transparent 2px); }
+@media (min-width: 800px) { .estrellas-banda { grid-template-columns: auto 1fr auto; gap: 2rem; padding: 2rem 2.4rem; } }
+.estrellas-banda strong { display: block; font-family: var(--f-titulo); font-size: clamp(1.3rem, 3vw, 1.8rem); font-weight: 600; line-height: 1.2; margin: .3rem 0; }
+.eb-num { font-size: 3.4rem; line-height: 1; color: var(--oro-claro); }
+.eb-sub { font-size: .9rem; opacity: .8; }
+.eb-ir { font-weight: 600; color: var(--oro-claro); }

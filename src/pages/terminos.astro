@@ -1,6 +1,6 @@
 ---
 import Prosa from '../layouts/Prosa.astro';
-import { NEGOCIO, PROMOS } from '../data/config';
+import { NEGOCIO, PROMOS, ESTRELLAS } from '../data/config';
 import { cop } from '../lib/format';
 ---
 <Prosa title="Términos, Condiciones y Tratamiento de Datos | Alejandría" description="Condiciones de venta, promociones y política de tratamiento de datos personales de Alejandría." h1="Términos y datos personales" antetitulo="Lo legal, en claro">
@@ -14,8 +14,15 @@ import { cop } from '../lib/format';
     <li>{PROMOS.descuentoPct}% de descuento en pedidos desde {cop(PROMOS.descuentoDesde)} con entrega en {PROMOS.descuentoZona}, calculado sobre los precios de {NEGOCIO.nombre}. No acumulable con otros códigos salvo que se indique.</li>
     <li>El pedido se perfecciona cuando lo confirmamos por WhatsApp con disponibilidad, valor total y fecha de entrega.</li>
   </ul>
+  <h2>Estrellas de Alejandría</h2>
+  <ul>
+    <li>Se gana 1 estrella por cada {cop(ESTRELLAS.porCada)} del total pagado en pedidos entregados; {ESTRELLAS.bienvenida} estrellas de bienvenida con el primer pedido y {ESTRELLAS.referido} por cada persona referida cuando recibe su primer pedido.</li>
+    <li>Las estrellas vencen {ESTRELLAS.vigenciaMeses} meses después de ganarlas, son personales, no son dinero y no se cambian por efectivo.</li>
+    <li>Los canjes se confirman por WhatsApp desde el número asociado al código y están sujetos a disponibilidad; si un premio se agota se ofrece otro de igual valor en estrellas.</li>
+    <li>{NEGOCIO.nombre} puede cambiar el catálogo especial o las reglas avisando en esta página; las estrellas ya ganadas se respetan.</li>
+  </ul>
   <h2>Cambios, garantías y retracto</h2>
   <p>Aplican las garantías de la Ley 1480 de 2011 (Estatuto del Consumidor). Por tratarse de bienes de uso personal, los productos abiertos o usados no admiten cambio, salvo defecto de fábrica. [Validar con abogado el alcance del derecho de retracto].</p>
   <h2>Tratamiento de datos personales (Ley 1581 de 2012)</h2>
-  <p>Los datos que nos envías (nombre, celular, barrio y ciudad) se usan solo para gestionar tu pedido y, si lo autorizas, para avisarte de nuevos catálogos. Este sitio no guarda tus datos en servidores: tu pedido se guarda solo en tu propio navegador hasta que lo envías por WhatsApp. Puedes pedir que borremos tu información en cualquier momento escribiéndonos.</p>
+  <p>Los datos que nos envías (nombre, celular, barrio, ciudad y tu código de estrellas) se usan solo para gestionar tu pedido y, si lo autorizas, para avisarte de nuevos catálogos. Este sitio no guarda tus datos en servidores: tu pedido se guarda solo en tu propio navegador hasta que lo envías por WhatsApp. Puedes pedir que borremos tu información en cualquier momento escribiéndonos.</p>
 </Prosa>
