@@ -274,11 +274,11 @@ label.etiqueta { display: block; font-weight: 600; font-size: .92rem; margin: .9
 /* ── Toast ── */
 .toast {
   position: fixed; left: 50%; bottom: calc(var(--barra-inf) + 1rem); z-index: 70;
-  transform: translate(-50%, 150%); transition: transform .35s cubic-bezier(.2, .8, .2, 1);
+  transform: translate(-50%, 30px); opacity: 0; visibility: hidden; transition: transform .35s cubic-bezier(.2, .8, .2, 1), opacity .25s, visibility .35s;
   background: var(--tinta); color: var(--pergamino); padding: .8rem 1.1rem; border-radius: 14px;
   box-shadow: var(--sombra-alta); display: flex; gap: .8rem; align-items: center; font-size: .95rem; max-width: calc(100% - 2rem);
 }
-.toast.visible { transform: translate(-50%, 0); }
+.toast.visible { transform: translate(-50%, 0); opacity: 1; visibility: visible; }
 .toast button { background: none; border: 0; color: var(--oro-claro); font-weight: 700; text-decoration: underline; }
 
 /* ── Pie ── */
@@ -308,8 +308,8 @@ details.faq summary::after { content: '+'; font-family: var(--f-mono); color: va
 details.faq[open] summary::after { transform: rotate(45deg); }
 details.faq p { margin: .8rem 0 0; color: var(--tinta-2); }
 
-.revelar { opacity: 0; transform: translateY(16px); transition: opacity .7s ease, transform .7s ease; }
-.revelar.visto { opacity: 1; transform: none; }
+.js .revelar { opacity: 0; transform: translateY(16px); transition: opacity .7s ease, transform .7s ease; }
+.js .revelar.visto { opacity: 1; transform: none; }
 @media (prefers-reduced-motion: reduce) { .revelar { opacity: 1; transform: none; } }
 [hidden] { display: none !important; }
 .cajon-abierto .toast { display: none; }

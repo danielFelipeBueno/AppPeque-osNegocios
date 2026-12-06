@@ -33,6 +33,7 @@ const lds = [negocioLD, ...(Array.isArray(jsonld) ? jsonld : jsonld ? [jsonld] :
 <html lang="es-CO" data-base={url()}>
 <head>
   <meta charset="utf-8" />
+  <script is:inline>document.documentElement.classList.add('js')</script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>{title}</title>
   <meta name="description" content={description} />
