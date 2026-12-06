@@ -1,0 +1,39 @@
+---
+import Base from '../layouts/Base.astro';
+import { QUIZZES } from '../data/quizzes';
+import { url } from '../lib/format';
+const items = [
+  ...Object.values(QUIZZES).map((q) => ({ ruta: q.ruta, titulo: q.titulo, sub: q.subtitulo, intro: q.intro, sim: q.perfiles[0].simbolo })),
+  { ruta: '/tu-aroma-segun-tu-signo', titulo: 'Tu aroma según tu signo', sub: 'Astrología olfativa', intro: 'Escribe tu fecha de nacimiento y descubre el aroma de tu constelación y tu ritual del mes.', sim: '☉' },
+];
+---
+<Base title="Descubre: Tests de Perfume, Piel y Regalos Gratis | Alejandría" description="La sala de descubrimiento de Alejandría: test de perfume, buscador de regalos, test de tipo de piel y tu aroma según tu signo. Gratis y para compartir.">
+  <section class="seccion">
+    <div class="envoltura">
+      <p class="antetitulo">La sala de descubrimiento</p>
+      <h1>Ven a descubrirte <em class="ital">(gratis)</em></h1>
+      <p class="lead">Cada experiencia termina en una tarjeta hecha para tus historias. Compártela, reta a tus amigas y, si quieres, pide lo que te recomendamos.</p>
+      <div class="salas">
+        {items.map((it, i) => (
+          <a class="sala revelar" href={url(it.ruta)} style={`transition-delay:${i * 80}ms`}>
+            <span class="sala-sim">{it.sim}</span>
+            <span class="mono">{it.sub}</span>
+            <strong>{it.titulo}</strong>
+            <span>{it.intro}</span>
+            <span class="sala-ir">Empezar →</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+</Base>
+<style>
+  .salas { display: grid; gap: 1.2rem; margin-top: 2.5rem; }
+  @media (min-width: 760px) { .salas { grid-template-columns: 1fr 1fr; } }
+  .sala { position: relative; display: flex; flex-direction: column; gap: .5rem; padding: 2rem; min-height: 260px; border-radius: 200px 200px var(--r-lg) var(--r-lg); text-decoration: none; background: var(--tinta); color: #d8dbe3; box-shadow: inset 0 0 0 8px var(--pergamino), inset 0 0 0 9.5px var(--oro), var(--sombra); padding-top: 4rem; text-align: center; align-items: center; transition: transform .3s; }
+  .sala:hover { transform: translateY(-4px); }
+  .sala-sim { font-size: 2.4rem; color: var(--oro); line-height: 1; }
+  .sala .mono { color: var(--oro-claro); }
+  .sala strong { font-family: var(--f-titulo); font-size: 1.8rem; font-weight: 500; color: #fff; }
+  .sala-ir { margin-top: auto; color: var(--oro); font-weight: 600; }
+</style>

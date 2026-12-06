@@ -1,0 +1,300 @@
+---
+import Base from '../layouts/Base.astro';
+import Ficha from '../components/Ficha.astro';
+import Faq from '../components/Faq.astro';
+import { PRODUCTOS, MARCAS, numFicha } from '../data/catalogo';
+import { NEGOCIO, PROMOS, CICLO } from '../data/config';
+import { botellaSVG } from '../lib/botella';
+import { cop, url } from '../lib/format';
+
+const favoritos = PRODUCTOS.filter((p) => p.bestseller).slice(0, 8);
+const hero = ['nat-kaiak-cl-m', 'yan-ccori', 'avn-faraway'].map((id) => PRODUCTOS.find((p) => p.id === id)!);
+const ejemplo = PRODUCTOS.find((p) => p.id === 'yan-ohm')!;
+
+const faqs = [
+  { q: '¿Eres tienda oficial de Natura, Avon o Yanbal?', a: 'No. Soy consultora independiente de las tres marcas: compro con mi código de consultora y te entrego los productos originales, sellados y con su lote.' },
+  { q: '¿Cómo hago un pedido?', a: 'Agrega productos a tu pedido, llena tus datos y toca "Enviar pedido por WhatsApp". El mensaje llega armado con todo; yo te confirmo disponibilidad, fecha de entrega y forma de pago.' },
+  { q: '¿Por qué sus precios son más bajos que el catálogo?', a: 'Como consultora tengo un margen sobre el precio de catálogo y comparto parte de él contigo. Por eso siempre verás el precio oficial al lado del nuestro.' },
+  { q: `¿Cómo funciona el ${PROMOS.descuentoPct}% de descuento?`, a: `Si tu pedido suma ${cop(PROMOS.descuentoDesde)} o más (con nuestros precios) y lo recibes en ${PROMOS.descuentoZona}, te descontamos el ${PROMOS.descuentoPct}% del total automáticamente. Se suma al precio rebajado.` },
+  { q: '¿Cuándo es gratis el envío?', a: `En pedidos desde ${cop(PROMOS.envioGratisDesde)}. Por debajo de ese monto te cotizo el domicilio según tu barrio o ciudad.` },
+  { q: '¿Puedo mezclar marcas en un mismo pedido?', a: 'Sí, esa es la idea: un solo pedido con Natura, Avon y Yanbal, y las promociones se calculan sobre el total.' },
+  { q: '¿Cómo puedo pagar?', a: 'Nequi, Daviplata, transferencia/Bre-B o efectivo contraentrega en Bogotá. Los datos de pago te los doy solo por chat, después de confirmar el pedido.' },
+];
+---
+<Base
+  title="Catálogo Natura, Avon y Yanbal en Bogotá | Pide por WhatsApp – Alejandría"
+  description={`Consultora independiente en Bogotá. Natura, Avon y Yanbal por debajo del precio de catálogo, pedido por WhatsApp. Envío gratis desde ${cop(PROMOS.envioGratisDesde)} y ${PROMOS.descuentoPct}% off desde ${cop(PROMOS.descuentoDesde)}.`}
+>
+  <!-- HERO -->
+  <section class="hero">
+    <div class="envoltura hero-grid">
+      <div class="hero-texto">
+        <p class="antetitulo">{CICLO.nombre} · Bogotá</p>
+        <h1>La biblioteca de la belleza <em class="ital">por catálogo</em></h1>
+        <p class="lead">Natura, Avon y Yanbal en un solo pedido, <strong>por debajo del precio de catálogo</strong> y con una consultora que te asesora de verdad. Pides por WhatsApp, pagas al recibir.</p>
+        <div class="hero-cta">
+          <a class="btn btn-primario" href={url('catalogo')}>Abrir el catálogo</a>
+          <a class="btn btn-linea" href={url('test-de-perfume')}>¿Qué manuscrito eres? ✦</a>
+        </div>
+        <ul class="hero-sellos">
+          <li><strong>Envío gratis</strong><span>desde {cop(PROMOS.envioGratisDesde)}</span></li>
+          <li><strong>{PROMOS.descuentoPct}% off</strong><span>en Bogotá desde {cop(PROMOS.descuentoDesde)}</span></li>
+          <li><strong>100% original</strong><span>o te devolvemos tu dinero</span></li>
+        </ul>
+      </div>
+      <div class="hero-arte" aria-hidden="true">
+        <div class="arco">
+          <div class="estante">
+            {hero.map((p, i) => <div class={`hero-bot b${i}`} style={`--c:${p.color}`} set:html={botellaSVG(p)} />)}
+          </div>
+          <svg class="constelacion" viewBox="0 0 300 200"><g fill="#c2a060"><circle cx="40" cy="40" r="2.5"/><circle cx="110" cy="22" r="1.8"/><circle cx="170" cy="60" r="2.2"/><circle cx="240" cy="30" r="1.5"/><circle cx="262" cy="90" r="2"/></g><path d="M40 40 110 22 170 60 240 30 262 90" fill="none" stroke="#c2a060" stroke-width=".7" stroke-dasharray="3 4"/></svg>
+        </div>
+        <div class="ficha-flotante">
+          <span class="mono">Ficha {numFicha(ejemplo)} · Yanbal</span>
+          <strong>{ejemplo.name}</strong>
+          <span><s>{cop(ejemplo.priceList)}</s> <b>{cop(ejemplo.price)}</b></span>
+        </div>
+        <div class="lacre">Original<br/>verificado</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MARCAS COMO TOMOS -->
+  <section class="seccion tomos-sec">
+    <div class="envoltura">
+      <p class="antetitulo">Tres tomos, un solo pedido</p>
+      <h2>Elige tu marca <em class="ital">o mézclalas todas</em></h2>
+      <div class="tomos">
+        {Object.entries(MARCAS).map(([k, m], i) => (
+          <a class="tomo revelar" href={url(k)} style={`--c:${m.color}; transition-delay:${i * 90}ms`}>
+            <span class="tomo-lomo"><span>Tomo {['I', 'II', 'III'][i]}</span></span>
+            <span class="tomo-cuerpo">
+              <span class="mono">{m.termino} vigente</span>
+              <strong>{m.nombre}</strong>
+              <span>{m.intro}</span>
+              <span class="tomo-ir">Ver productos →</span>
+            </span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- FAVORITOS -->
+  <section class="seccion" style="padding-top:0">
+    <div class="envoltura">
+      <div class="cab-seccion">
+        <div>
+          <p class="antetitulo">Los más pedidos</p>
+          <h2>Favoritos del archivo</h2>
+        </div>
+        <a class="btn btn-linea btn-peq" href={url('catalogo')}>Ver todo el catálogo</a>
+      </div>
+      <div class="rejilla">
+        {favoritos.map((p) => <Ficha p={p} />)}
+      </div>
+    </div>
+  </section>
+
+  <!-- SALA DE DESCUBRIMIENTO -->
+  <section class="seccion descubre">
+    <div class="envoltura">
+      <p class="antetitulo" style="color:var(--oro)">La sala de descubrimiento</p>
+      <h2>No vengas solo a comprar. <em class="ital" style="color:var(--oro-claro)">Ven a descubrirte.</em></h2>
+      <p class="lead" style="color:#c9cfdc">Tests gratuitos para encontrar tu aroma, tu rutina o el regalo perfecto. Recibes tu resultado al instante, en una tarjeta hecha para compartir en tus historias.</p>
+      <div class="experiencias">
+        <a class="exp revelar" href={url('test-de-perfume')}>
+          <span class="exp-sim">✦</span>
+          <span class="mono">Test de aroma · 2 min</span>
+          <strong>¿Qué manuscrito eres?</strong>
+          <span>8 preguntas sobre tu forma de vivir revelan tu familia olfativa.</span>
+        </a>
+        <a class="exp revelar" href={url('buscador-de-regalos')} style="transition-delay:80ms">
+          <span class="exp-sim">❦</span>
+          <span class="mono">Buscador de regalos</span>
+          <strong>El Oráculo del Regalo</strong>
+          <span>Acierta con mamá, tu pareja o el amigo secreto. O lanza una indirecta.</span>
+        </a>
+        <a class="exp revelar" href={url('test-tipo-de-piel')} style="transition-delay:160ms">
+          <span class="exp-sim">☾</span>
+          <span class="mono">Diagnóstico de piel</span>
+          <strong>Tu Ritual de Cuidado</strong>
+          <span>Descubre tu tipo de piel y tu rutina de mañana y noche.</span>
+        </a>
+        <a class="exp revelar" href={url('tu-aroma-segun-tu-signo')} style="transition-delay:240ms">
+          <span class="exp-sim">☉</span>
+          <span class="mono">Astrología olfativa</span>
+          <strong>Tu aroma según tu signo</strong>
+          <span>Tu constelación tiene un perfume. Y un ritual nuevo cada mes.</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- CÓMO FUNCIONA -->
+  <section class="seccion">
+    <div class="envoltura">
+      <p class="antetitulo">Así de fácil</p>
+      <h2>Tu pedido en tres pasos</h2>
+      <ol class="pasos">
+        <li class="revelar"><span class="paso-n">I</span><strong>Arma tu pedido</strong><span>Mezcla Natura, Avon y Yanbal. La barra te avisa cuánto falta para el envío gratis y tu {PROMOS.descuentoPct}%.</span></li>
+        <li class="revelar" style="transition-delay:100ms"><span class="paso-n">II</span><strong>Envíalo por WhatsApp</strong><span>El mensaje llega armado con productos, totales y tus datos. Sin escribir nada.</span></li>
+        <li class="revelar" style="transition-delay:200ms"><span class="paso-n">III</span><strong>Recíbelo y paga</strong><span>Te confirmo la fecha de entrega. Pagas por Nequi, Daviplata o en efectivo al recibir.</span></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- POR QUÉ MÁS BARATO -->
+  <section class="seccion" style="padding-top:0">
+    <div class="envoltura transparencia tarjeta">
+      <div>
+        <p class="antetitulo">Precios claros</p>
+        <h2>¿Por qué más barato que el catálogo?</h2>
+        <p>Como consultora compro a cada marca con un margen sobre el precio de catálogo. En vez de quedarme con todo, <strong>comparto parte de esa ganancia contigo</strong>. Por eso siempre verás el precio oficial al lado del nuestro: para que compares sin trucos.</p>
+        <a class="btn btn-tinta btn-peq" href={url('productos-originales')}>Cómo saber que es original →</a>
+      </div>
+      <div class="comparador">
+        <div class="cmp-fila"><span>Precio catálogo · {ejemplo.name}</span><s>{cop(ejemplo.priceList)}</s></div>
+        <div class="cmp-fila"><span>Precio Alejandría</span><strong>{cop(ejemplo.price)}</strong></div>
+        <div class="cmp-fila"><span>+ {PROMOS.descuentoPct}% si tu pedido pasa de {cop(PROMOS.descuentoDesde)} en Bogotá</span><strong class="verde">{cop(Math.round(ejemplo.price * (1 - PROMOS.descuentoPct / 100)))}</strong></div>
+        <div class="cmp-total">Ahorras hasta <strong>{cop(ejemplo.priceList - Math.round(ejemplo.price * (1 - PROMOS.descuentoPct / 100)))}</strong> en un solo perfume</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CICLO -->
+  <section class="seccion ciclo-sec" style="padding-top:0">
+    <div class="envoltura centro">
+      <p class="antetitulo">Cierre de pedidos</p>
+      <h2>El {CICLO.nombre} cierra en</h2>
+      <div class="cuenta" data-cierre={CICLO.cierre}>
+        <div><b data-d>—</b><span>días</span></div>
+        <div><b data-h>—</b><span>horas</span></div>
+        <div><b data-m>—</b><span>min</span></div>
+      </div>
+      <p style="color:var(--tinta-suave)">Los pedidos por catálogo se hacen a la marca al cierre del ciclo. Pide antes y recibe a tiempo.</p>
+    </div>
+  </section>
+
+  <Faq faqs={faqs} />
+
+  <!-- CTA FINAL -->
+  <section class="seccion" style="padding-top:0">
+    <div class="envoltura cta-final">
+      <h2>¿Prefieres que te asesore?</h2>
+      <p>Cuéntame qué buscas, para quién y tu presupuesto. Te respondo con opciones en minutos.</p>
+      <a class="btn btn-wa" href={`https://wa.me/${NEGOCIO.whatsapp}?text=${encodeURIComponent('¡Hola Alejandría! Quiero asesoría para escoger un producto 📚')}`} target="_blank" rel="noopener">Escribir por WhatsApp</a>
+    </div>
+  </section>
+</Base>
+
+<script>
+  const el = document.querySelector<HTMLElement>('[data-cierre]');
+  if (el) {
+    const fin = new Date(el.dataset.cierre + 'T23:59:00-05:00').getTime();
+    const pinta = () => {
+      const ms = Math.max(0, fin - Date.now());
+      el.querySelector('[data-d]')!.textContent = String(Math.floor(ms / 864e5));
+      el.querySelector('[data-h]')!.textContent = String(Math.floor((ms / 36e5) % 24));
+      el.querySelector('[data-m]')!.textContent = String(Math.floor((ms / 6e4) % 60));
+    };
+    pinta(); setInterval(pinta, 30000);
+  }
+</script>
+
+<style>
+  .hero { padding: clamp(2rem, 6vw, 5rem) 0 clamp(3rem, 6vw, 5rem); overflow: hidden; }
+  .hero-grid { display: grid; gap: 3rem; align-items: center; }
+  @media (min-width: 900px) { .hero-grid { grid-template-columns: 1.1fr .9fr; } }
+  .hero h1 { margin-bottom: 1.2rem; }
+  .hero-cta { display: flex; flex-wrap: wrap; gap: .8rem; margin: 1.8rem 0 2rem; }
+  .hero-sellos { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: .6rem; }
+  .hero-sellos li { border-left: 2px solid var(--oro); padding: .1rem 0 .1rem .8rem; display: flex; flex-direction: column; font-size: .82rem; color: var(--tinta-suave); line-height: 1.35; }
+  .hero-sellos strong { font-family: var(--f-titulo); font-size: 1.1rem; color: var(--tinta); font-weight: 600; }
+
+  .hero-arte { position: relative; max-width: 460px; margin-inline: auto; width: 100%; }
+  .arco {
+    position: relative; aspect-ratio: 4 / 5; border-radius: 999px 999px 28px 28px;
+    background: radial-gradient(ellipse at 50% 30%, #2a3a5e 0%, var(--tinta) 70%);
+    box-shadow: inset 0 0 0 10px var(--pergamino), inset 0 0 0 11.5px var(--oro), var(--sombra-alta);
+    overflow: hidden; display: flex; align-items: flex-end; justify-content: center;
+  }
+  .constelacion { position: absolute; top: 12%; left: 8%; width: 84%; opacity: .9; }
+  .estante { position: relative; display: flex; align-items: flex-end; justify-content: center; gap: .3rem; width: 100%; padding: 0 12% 16%; }
+  .estante::after { content: ''; position: absolute; left: 8%; right: 8%; bottom: 13%; height: 10px; border-radius: 3px; background: linear-gradient(#c2a060, #8f7340); box-shadow: 0 10px 20px rgba(0,0,0,.4); }
+  .hero-bot { position: relative; z-index: 1; width: 34%; animation: flota 6s ease-in-out infinite; }
+  .hero-bot.b1 { width: 42%; animation-delay: -2s; }
+  .hero-bot.b2 { animation-delay: -4s; }
+  @keyframes flota { 50% { transform: translateY(-8px); } }
+  @media (prefers-reduced-motion: reduce) { .hero-bot { animation: none; } }
+  .ficha-flotante {
+    position: absolute; left: -6%; bottom: 18%; background: var(--papel); border-radius: 14px; padding: .8rem 1rem;
+    box-shadow: var(--sombra-alta); display: flex; flex-direction: column; gap: .15rem; font-size: .9rem; transform: rotate(-3deg);
+    border: 1px solid rgba(30,42,68,.08);
+  }
+  .ficha-flotante strong { font-family: var(--f-titulo); font-size: 1.2rem; }
+  .ficha-flotante s { color: var(--tinta-suave); }
+  .ficha-flotante b { color: var(--terracota); }
+  .lacre {
+    position: absolute; right: -2%; top: 10%; width: 92px; height: 92px; border-radius: 50%;
+    display: grid; place-items: center; text-align: center; font-family: var(--f-titulo); font-style: italic; font-size: .82rem; line-height: 1.1;
+    color: #fbe9d0; background: radial-gradient(circle at 35% 30%, #c9643c, #8d321a 70%);
+    box-shadow: 0 8px 18px rgba(141, 50, 26, .45), inset 0 0 0 5px rgba(255,255,255,.08); transform: rotate(12deg);
+  }
+
+  .cab-seccion { display: flex; justify-content: space-between; align-items: flex-end; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.8rem; }
+  .cab-seccion h2 { margin: 0; }
+
+  .tomos { display: grid; gap: 1rem; margin-top: 2rem; }
+  @media (min-width: 860px) { .tomos { grid-template-columns: repeat(3, 1fr); } }
+  .tomo { display: flex; text-decoration: none; border-radius: 6px 18px 18px 6px; overflow: hidden; background: var(--papel); box-shadow: var(--sombra); min-height: 220px; transition: transform .3s, box-shadow .3s; }
+  .tomo:hover { transform: translateY(-4px) rotate(-.4deg); box-shadow: var(--sombra-alta); }
+  .tomo-lomo { flex: none; width: 54px; background: var(--c); display: grid; place-items: center; position: relative;
+    background-image: linear-gradient(90deg, rgba(0,0,0,.25), transparent 30%, rgba(255,255,255,.12) 60%, rgba(0,0,0,.2)); }
+  .tomo-lomo::before, .tomo-lomo::after { content: ''; position: absolute; left: 8px; right: 8px; height: 2px; background: var(--oro); }
+  .tomo-lomo::before { top: 18px; } .tomo-lomo::after { bottom: 18px; }
+  .tomo-lomo span { writing-mode: vertical-rl; transform: rotate(180deg); font-family: var(--f-mono); font-size: .7rem; letter-spacing: .2em; text-transform: uppercase; color: #fff; }
+  .tomo-cuerpo { padding: 1.4rem; display: flex; flex-direction: column; gap: .4rem; }
+  .tomo-cuerpo .mono { color: var(--c); }
+  .tomo-cuerpo strong { font-family: var(--f-titulo); font-size: 2rem; font-weight: 500; line-height: 1; }
+  .tomo-cuerpo > span:nth-child(3) { color: var(--tinta-2); font-size: .95rem; }
+  .tomo-ir { margin-top: auto; font-weight: 600; color: var(--terracota); }
+
+  .descubre { background: var(--tinta); color: var(--pergamino); position: relative; overflow: hidden; }
+  .descubre::before { content: ''; position: absolute; inset: 0; background-image: radial-gradient(1.5px 1.5px at 20% 30%, var(--oro) 50%, transparent 51%), radial-gradient(1px 1px at 70% 20%, #fff 50%, transparent 51%), radial-gradient(1.5px 1.5px at 85% 70%, var(--oro) 50%, transparent 51%), radial-gradient(1px 1px at 40% 80%, #fff 50%, transparent 51%); opacity: .6; pointer-events: none; }
+  .descubre h2 { color: #fff; max-width: 20ch; }
+  .experiencias { display: grid; gap: 1rem; margin-top: 2.5rem; position: relative; }
+  @media (min-width: 720px) { .experiencias { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 1080px) { .experiencias { grid-template-columns: repeat(4, 1fr); } }
+  .exp { display: flex; flex-direction: column; gap: .5rem; padding: 1.6rem; border-radius: var(--r-lg); text-decoration: none;
+    background: linear-gradient(160deg, rgba(255,255,255,.08), rgba(255,255,255,.02)); border: 1px solid rgba(194,160,96,.35); transition: transform .3s, background .3s; }
+  .exp:hover { transform: translateY(-4px); background: rgba(194,160,96,.12); }
+  .exp-sim { font-size: 2rem; color: var(--oro); line-height: 1; }
+  .exp .mono { color: var(--oro-claro); }
+  .exp strong { font-family: var(--f-titulo); font-size: 1.45rem; font-weight: 500; color: #fff; }
+  .exp span:last-child { color: #c9cfdc; font-size: .95rem; }
+
+  .pasos { list-style: none; padding: 0; margin: 2rem 0 0; display: grid; gap: 1.2rem; }
+  @media (min-width: 860px) { .pasos { grid-template-columns: repeat(3, 1fr); } }
+  .pasos li { display: flex; flex-direction: column; gap: .4rem; padding: 1.6rem; background: var(--papel); border-radius: var(--r-lg); border: 1px solid rgba(30,42,68,.08); }
+  .paso-n { font-family: var(--f-titulo); font-style: italic; font-size: 2.6rem; color: var(--oro); line-height: 1; }
+  .pasos strong { font-family: var(--f-titulo); font-size: 1.35rem; font-weight: 500; }
+  .pasos span:last-child { color: var(--tinta-2); }
+
+  .transparencia { display: grid; gap: 2rem; align-items: center; }
+  @media (min-width: 860px) { .transparencia { grid-template-columns: 1fr 1fr; padding: 3rem; } }
+  .comparador { background: var(--pergamino); border-radius: var(--r); padding: 1.2rem; display: grid; gap: .2rem; border: 1px dashed rgba(30,42,68,.25); }
+  .cmp-fila { display: flex; justify-content: space-between; gap: 1rem; padding: .6rem 0; border-bottom: 1px dashed rgba(30,42,68,.15); font-size: .95rem; }
+  .cmp-fila s { color: var(--tinta-suave); }
+  .verde { color: var(--wa); }
+  .cmp-total { padding-top: .8rem; font-family: var(--f-titulo); font-size: 1.25rem; }
+  .cmp-total strong { color: var(--terracota); }
+
+  .cuenta { display: flex; justify-content: center; gap: 1rem; margin: 1.5rem 0; }
+  .cuenta div { width: 96px; padding: 1rem .5rem; background: var(--papel); border-radius: var(--r); box-shadow: var(--sombra); display: flex; flex-direction: column; }
+  .cuenta b { font-family: var(--f-titulo); font-size: 2.4rem; font-weight: 500; line-height: 1; }
+  .cuenta span { font-family: var(--f-mono); font-size: .7rem; text-transform: uppercase; letter-spacing: .1em; color: var(--tinta-suave); }
+
+  .cta-final { text-align: center; background: linear-gradient(135deg, #f0dccf, var(--rosa)); border-radius: var(--r-lg); padding: clamp(2rem, 6vw, 4rem); }
+  .cta-final p { max-width: 48ch; margin: 0 auto 1.5rem; }
+</style>

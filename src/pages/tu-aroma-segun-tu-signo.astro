@@ -1,0 +1,128 @@
+---
+import Base from '../layouts/Base.astro';
+import { url } from '../lib/format';
+---
+<Base title="Tu Perfume Según tu Signo Zodiacal | Astrología Olfativa – Alejandría" description="Escribe tu fecha de nacimiento y descubre el aroma de tu constelación, tu familia olfativa y tu ritual del mes. Gratis y para compartir.">
+  <div class="envoltura migas"><a href={url()}>Inicio</a> / <a href={url('descubre')}>Descubre</a> / Tu aroma según tu signo</div>
+  <section class="seccion astro">
+    <div class="envoltura">
+      <div class="astro-portada">
+        <p class="antetitulo" style="color:var(--oro)">Astrología olfativa</p>
+        <h1>El aroma de <em class="ital" style="color:var(--oro-claro)">tu constelación</em></h1>
+        <p class="lead" style="color:#c9cfdc;margin-inline:auto">Los antiguos bibliotecarios de Alejandría catalogaban las estrellas. Nosotros catalogamos sus aromas. Escribe tu fecha de nacimiento.</p>
+        <form id="f-signo" class="astro-form">
+          <label class="sr" for="dia">Día</label>
+          <input class="campo" id="dia" type="number" min="1" max="31" placeholder="Día" required />
+          <label class="sr" for="mes">Mes</label>
+          <select class="campo" id="mes" required>
+            {['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'].map((m, i) => <option value={i + 1}>{m}</option>)}
+          </select>
+          <button class="btn btn-primario" type="submit">Revelar mi aroma ✦</button>
+        </form>
+      </div>
+
+      <div id="res-signo" class="astro-res" hidden>
+        <canvas aria-label="Tarjeta de tu constelación"></canvas>
+        <div>
+          <p class="antetitulo" style="color:var(--oro)" data-elemento></p>
+          <h2 data-nombre></h2>
+          <p class="etq" data-familia></p>
+          <p data-desc style="color:#d8dbe3"></p>
+          <div class="ritual"><span class="mono">Tu ritual de este mes</span><p data-ritual></p></div>
+          <div class="acciones">
+            <button class="btn btn-primario" type="button" data-compartir>Compartir mi tarjeta</button>
+            <a class="btn btn-wa" data-wa target="_blank" rel="noopener">Pedir el aroma de mi signo</a>
+            <a class="btn btn-linea claro" data-catalogo>Ver perfumes de mi familia</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import type { Perfil } from '../data/quizzes';
+  import { dibujarTarjeta, compartirTarjeta } from '../lib/tarjeta';
+  import { enlaceWA } from '../lib/carrito-cliente';
+
+  type Signo = { n: string; desde: [number, number]; el: 'Fuego' | 'Tierra' | 'Aire' | 'Agua'; sim: string };
+  const SIGNOS: Signo[] = [
+    { n: 'Capricornio', desde: [12, 22], el: 'Tierra', sim: '♑' }, { n: 'Acuario', desde: [1, 20], el: 'Aire', sim: '♒' },
+    { n: 'Piscis', desde: [2, 19], el: 'Agua', sim: '♓' }, { n: 'Aries', desde: [3, 21], el: 'Fuego', sim: '♈' },
+    { n: 'Tauro', desde: [4, 20], el: 'Tierra', sim: '♉' }, { n: 'Géminis', desde: [5, 21], el: 'Aire', sim: '♊' },
+    { n: 'Cáncer', desde: [6, 21], el: 'Agua', sim: '♋' }, { n: 'Leo', desde: [7, 23], el: 'Fuego', sim: '♌' },
+    { n: 'Virgo', desde: [8, 23], el: 'Tierra', sim: '♍' }, { n: 'Libra', desde: [9, 23], el: 'Aire', sim: '♎' },
+    { n: 'Escorpio', desde: [10, 23], el: 'Agua', sim: '♏' }, { n: 'Sagitario', desde: [11, 22], el: 'Fuego', sim: '♐' },
+  ];
+  const ELEMENTOS = {
+    Fuego: { fam: 'Oriental · ámbar', clave: 'ambar', color: '#7a3416', acento: '#f0c27a', desc: 'Tu energía es magnética y cálida: te van los aromas especiados, ambarados y con vainilla que se quedan en la memoria.', palabras: ['Pasión', 'Calidez', 'Presencia'] },
+    Tierra: { fam: 'Amaderado · chipre', clave: 'amaderado', color: '#3b2a20', acento: '#d9b98c', desc: 'Eres raíz y constancia: las maderas, el musgo y los aromas elegantes de larga duración hablan de ti.', palabras: ['Firmeza', 'Elegancia', 'Calma'] },
+    Aire: { fam: 'Cítrico · floral ligero', clave: 'citrico', color: '#8a5a00', acento: '#ffd977', desc: 'Curiosidad y ligereza: los cítricos chispeantes y las flores frescas acompañan tu mente inquieta.', palabras: ['Ligereza', 'Ingenio', 'Alegría'] },
+    Agua: { fam: 'Fresco · acuático', clave: 'fresco', color: '#14506a', acento: '#9fe0ee', desc: 'Intuición y profundidad: los aromas acuáticos y limpios te envuelven como una ola tranquila.', palabras: ['Intuición', 'Frescura', 'Profundidad'] },
+  };
+  const RITUALES = [
+    'Enero: perfuma tus muñecas antes de escribir tus propósitos.', 'Febrero: un aroma nuevo para una cita contigo.',
+    'Marzo: aceite corporal después de la ducha, cinco minutos solo para ti.', 'Abril: renueva tu crema de manos y regálale una a alguien.',
+    'Mayo: comparte tu aroma favorito con tu mamá.', 'Junio: perfume en el pelo para los días de viento.',
+    'Julio: exfolia los domingos y estrena piel.', 'Agosto: prueba capas: crema y perfume de la misma familia.',
+    'Septiembre: regala un aroma que te recuerde a una amistad.', 'Octubre: velas y aromas cálidos para las noches de lluvia.',
+    'Noviembre: un perfume para tu agenda importante del mes.', 'Diciembre: la novena huele a vainilla y canela: date ese gusto.',
+  ];
+
+  function signoDe(d: number, m: number) {
+    const fechas = SIGNOS.slice(1);
+    let s = SIGNOS[0];
+    for (const x of fechas) if (m > x.desde[0] || (m === x.desde[0] && d >= x.desde[1])) s = x;
+    if (m === 12 && d >= 22) s = SIGNOS[0];
+    return s;
+  }
+
+  const form = document.getElementById('f-signo') as HTMLFormElement;
+  const res = document.getElementById('res-signo')!;
+  const base = document.documentElement.dataset.base || '/';
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const d = Number((document.getElementById('dia') as HTMLInputElement).value);
+    const m = Number((document.getElementById('mes') as HTMLSelectElement).value);
+    if (!d || d > 31) return;
+    const s = signoDe(d, m);
+    const el = ELEMENTOS[s.el];
+    const perfil: Perfil = { code: s.n.slice(0, 2).toUpperCase(), slug: s.n.toLowerCase(), nombre: `La constelación de ${s.n}`, etiqueta: el.fam, desc: el.desc, palabras: el.palabras, recomienda: '', color: el.color, acento: el.acento, simbolo: s.sim, filtro: {} };
+    const ritual = RITUALES[new Date().getMonth()];
+    const $ = (q: string) => res.querySelector<HTMLElement>(q)!;
+    $('[data-elemento]').textContent = `${s.sim} ${s.n} · Elemento ${s.el.toLowerCase()}`;
+    $('[data-nombre]').textContent = perfil.nombre;
+    $('[data-familia]').textContent = el.fam;
+    $('[data-desc]').textContent = el.desc;
+    $('[data-ritual]').textContent = ritual;
+    $('[data-wa]').setAttribute('href', enlaceWA(`Hola Alejandría ✦ Soy ${s.n} (familia ${el.fam.toLowerCase()}). ¿Qué perfume me recomiendas?`));
+    $('[data-catalogo]').setAttribute('href', `${base}catalogo?fam=${el.clave}`);
+    res.hidden = false;
+    res.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    const c = await dibujarTarjeta({ perfil, encabezado: 'El aroma de mi signo', pregunta: '¿Y a qué huele tu signo?', dominio: location.host || 'alejandria', extra: ritual.split(':')[1]?.trim().slice(0, 48) });
+    const prev = res.querySelector('canvas')!;
+    prev.width = c.width; prev.height = c.height; prev.getContext('2d')!.drawImage(c, 0, 0);
+    $('[data-compartir]').onclick = () => compartirTarjeta(c, `alejandria-${perfil.slug}.png`, `Mi signo huele a ${el.fam.toLowerCase()} ✦`, location.href);
+  });
+</script>
+
+<style>
+  .astro { background: var(--tinta); color: var(--pergamino); margin-top: 1rem; position: relative; overflow: hidden; min-height: 70vh; }
+  .astro::before { content: ''; position: absolute; inset: 0; pointer-events: none; opacity: .7;
+    background-image: radial-gradient(1.5px 1.5px at 12% 20%, var(--oro) 50%, transparent 51%), radial-gradient(1px 1px at 30% 70%, #fff 50%, transparent 51%), radial-gradient(1.5px 1.5px at 55% 15%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 78% 40%, var(--oro) 50%, transparent 51%), radial-gradient(2px 2px at 90% 80%, var(--oro) 50%, transparent 51%), radial-gradient(1px 1px at 45% 90%, #fff 50%, transparent 51%); }
+  .astro h1, .astro h2 { color: #fff; }
+  .astro-portada { text-align: center; position: relative; }
+  .astro-form { display: grid; grid-template-columns: 90px 1fr; gap: .7rem; max-width: 460px; margin: 2rem auto 0; }
+  .astro-form .btn { grid-column: 1 / -1; }
+  .astro-form .campo { background: rgba(255,255,255,.08); border-color: rgba(194,160,96,.5); color: #fff; }
+  .astro-form option { color: var(--tinta); }
+  .astro-res { display: grid; gap: 2.5rem; margin-top: 4rem; align-items: start; position: relative; }
+  @media (min-width: 900px) { .astro-res { grid-template-columns: 360px 1fr; } }
+  .astro-res canvas { width: 100%; max-width: 360px; height: auto; margin-inline: auto; display: block; aspect-ratio: 9/16; border-radius: 22px; box-shadow: 0 30px 60px rgba(0,0,0,.5); }
+  .etq { font-family: var(--f-titulo); font-style: italic; font-size: 1.4rem; color: var(--oro-claro); }
+  .ritual { border: 1px solid rgba(194,160,96,.4); border-radius: var(--r); padding: 1rem 1.2rem; margin: 1.2rem 0; }
+  .ritual .mono { color: var(--oro); font-size: .7rem; }
+  .ritual p { margin: .3rem 0 0; }
+  .acciones { display: grid; gap: .6rem; }
+  .claro { border-color: var(--oro-claro); color: var(--oro-claro); }
+</style>

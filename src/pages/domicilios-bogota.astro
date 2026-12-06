@@ -1,0 +1,20 @@
+---
+import Prosa from '../layouts/Prosa.astro';
+import { PROMOS } from '../data/config';
+import { cop } from '../lib/format';
+---
+<Prosa title="Natura, Avon y Yanbal a Domicilio en Bogotá | Condiciones de Envío – Alejandría" description={`Cómo pedir, tiempos de entrega por zona, envío gratis desde ${cop(PROMOS.envioGratisDesde)} y ${PROMOS.descuentoPct}% off en Bogotá desde ${cop(PROMOS.descuentoDesde)}.`} h1="Domicilios y envíos" antetitulo="Bogotá y toda Colombia">
+  <p class="lead">Entregamos en toda Bogotá y enviamos al resto de Colombia.</p>
+  <h2>Envío gratis desde {cop(PROMOS.envioGratisDesde)}</h2>
+  <p>Si tu pedido suma {cop(PROMOS.envioGratisDesde)} o más, el envío corre por nuestra cuenta. Por debajo de ese valor te cotizamos el domicilio según tu barrio o ciudad antes de confirmar.</p>
+  <h2>{PROMOS.descuentoPct}% de descuento en {PROMOS.descuentoZona}</h2>
+  <p>En pedidos desde {cop(PROMOS.descuentoDesde)} con entrega en {PROMOS.descuentoZona} te descontamos el {PROMOS.descuentoPct}% del total, sobre nuestros precios (que ya están por debajo del catálogo). Se aplica automáticamente en tu pedido.</p>
+  <h2>Tiempos de entrega</h2>
+  <ul>
+    <li><strong>Entrega inmediata (Bogotá):</strong> productos en inventario, 24 a 48 horas hábiles.</li>
+    <li><strong>Por pedido de ciclo:</strong> se piden a la marca al cierre del ciclo y llegan unos días después. Te confirmamos la fecha exacta por WhatsApp.</li>
+    <li><strong>Resto de Colombia:</strong> por transportadora, 2 a 5 días hábiles después del despacho.</li>
+  </ul>
+  <h2>Municipios cercanos</h2>
+  <p>Llegamos también a Soacha, Chía, Cajicá, Mosquera, Funza y Madrid. Pregúntanos por tu zona.</p>
+</Prosa>

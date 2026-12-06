@@ -1,0 +1,24 @@
+---
+import Base from '../layouts/Base.astro';
+import Faq from '../components/Faq.astro';
+import { PROMOS, NEGOCIO } from '../data/config';
+import { cop } from '../lib/format';
+const faqs = [
+  { q: '¿Eres tienda oficial de Natura, Avon o Yanbal?', a: `No. ${NEGOCIO.nombre} es una consultora independiente: compramos a cada marca con código de consultora y te entregamos productos originales. No somos tienda oficial ni estamos afiliadas a las marcas.` },
+  { q: '¿Cómo hago un pedido por WhatsApp?', a: 'Agrega productos a tu pedido, llena tus datos y toca «Enviar pedido por WhatsApp». El mensaje se arma solo; te confirmamos disponibilidad, fecha y pago.' },
+  { q: '¿Cuál es el catálogo vigente y cuándo cambia?', a: 'Natura y Avon cambian de catálogo cada ciclo y Yanbal cada campaña (aprox. cada 3 semanas). Arriba de la página siempre verás el ciclo vigente y en el inicio, la cuenta regresiva del cierre.' },
+  { q: '¿Los productos son originales? ¿Cómo lo compruebo?', a: 'Sí. Llegan sellados y con su lote. En la guía «¿Cómo saber si es original?» te explicamos qué revisar. Si un producto no es original, te devolvemos el 100%.' },
+  { q: '¿Cuánto cuesta el envío y cuándo es gratis?', a: `Es gratis en pedidos desde ${cop(PROMOS.envioGratisDesde)}. Por debajo, te cotizamos el domicilio según tu barrio o ciudad.` },
+  { q: `¿Cómo funciona el ${PROMOS.descuentoPct}% de descuento?`, a: `En pedidos desde ${cop(PROMOS.descuentoDesde)} con entrega en ${PROMOS.descuentoZona}, descontamos el ${PROMOS.descuentoPct}% del total sobre nuestros precios. Se calcula solo en tu pedido.` },
+  { q: '¿Cuánto tarda la entrega?', a: 'En Bogotá, 24 a 48 horas hábiles para productos en inventario. Los que se piden a la marca llegan después del cierre del ciclo. Al resto de Colombia, 2 a 5 días hábiles después del despacho.' },
+  { q: '¿Qué medios de pago aceptan?', a: 'Nequi, Daviplata, transferencia/Bre-B y efectivo contraentrega en Bogotá.' },
+  { q: '¿Puedo devolver o cambiar un producto?', a: 'Por higiene, los productos abiertos o usados no tienen cambio, salvo defecto de fábrica. Si un producto llega dañado o no es el que pediste, escríbenos en los 5 días siguientes y lo solucionamos.' },
+  { q: '¿Puedo mezclar marcas en un mismo pedido?', a: 'Sí: un solo pedido con Natura, Avon y Yanbal, y las promociones se calculan sobre el total.' },
+  { q: '¿Envían fuera de Bogotá?', a: 'Sí, a toda Colombia por transportadora. El envío gratis aplica en todo el país; el 15% de descuento aplica solo en Bogotá.' },
+  { q: '¿Yanbal se escribe "yambal"?', a: 'Se escribe Yanbal, con n. Mucha gente la busca como "yambal" o "jambal": es la misma marca.' },
+  { q: '¿Me ayudas a elegir un perfume para regalar?', a: 'Claro. Usa el Oráculo del Regalo o escríbenos por WhatsApp con la ocasión y el presupuesto.' },
+];
+---
+<Base title="Preguntas Frecuentes: Pedidos, Envíos y Pagos | Alejandría" description="Todo sobre cómo pedir Natura, Avon y Yanbal por WhatsApp: envíos, descuentos, pagos, originalidad y tiempos de entrega.">
+  <Faq faqs={faqs} />
+</Base>

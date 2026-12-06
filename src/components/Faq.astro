@@ -1,0 +1,13 @@
+---
+interface Props { faqs: { q: string; a: string }[]; titulo?: string }
+const { faqs, titulo = 'Preguntas frecuentes' } = Astro.props;
+const ld = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) };
+---
+<section class="seccion">
+  <div class="envoltura" style="max-width:820px">
+    <p class="antetitulo">Sala de consulta</p>
+    <h2>{titulo}</h2>
+    {faqs.map((f) => (<details class="faq"><summary>{f.q}</summary><p set:html={f.a} /></details>))}
+  </div>
+  <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+</section>

@@ -1,0 +1,8 @@
+---
+import PaginaPerfil from '../../components/PaginaPerfil.astro';
+import { QUIZZES } from '../../data/quizzes';
+export function getStaticPaths() {
+  return QUIZZES.oraculo.perfiles.map((perfil) => ({ params: { perfil: perfil.slug }, props: { perfil } }));
+}
+---
+<PaginaPerfil id="oraculo" perfil={Astro.props.perfil} />

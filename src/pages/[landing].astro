@@ -1,0 +1,67 @@
+---
+import Base from '../layouts/Base.astro';
+import Ficha from '../components/Ficha.astro';
+import Faq from '../components/Faq.astro';
+import { LANDINGS, PRODUCTOS, MARCAS } from '../data/catalogo';
+import { CICLO, PROMOS } from '../data/config';
+import { cop, url } from '../lib/format';
+
+export function getStaticPaths() {
+  return LANDINGS.map((l) => ({ params: { landing: l.slug }, props: { slug: l.slug } }));
+}
+const l = LANDINGS.find((x) => x.slug === Astro.props.slug)!;
+const prods = PRODUCTOS.filter(l.filtro);
+const esMarca = l.slug in MARCAS;
+const marca = esMarca ? MARCAS[l.slug as keyof typeof MARCAS] : null;
+const esPerfume = l.slug.startsWith('perfumes');
+const migasLD = {
+  '@context': 'https://schema.org', '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Inicio', item: new URL(url(), Astro.site).toString() },
+    { '@type': 'ListItem', position: 2, name: l.h1, item: new URL(url(l.slug), Astro.site).toString() },
+  ],
+};
+---
+<Base title={l.title} description={l.description} jsonld={migasLD}>
+  <div class="envoltura migas"><a href={url()}>Inicio</a> / {l.h1}</div>
+  <section class="seccion" style="padding-top:1.5rem">
+    <div class="envoltura">
+      <header class="cab-landing" style={marca ? `--c:${marca.color}` : ''}>
+        <div>
+          <p class="antetitulo">{l.antetitulo}{marca && ` · ${marca.termino} vigente`}</p>
+          <h1>{l.h1}</h1>
+          <p class="lead">{l.intro}</p>
+        </div>
+        <ul class="beneficios">
+          <li>✦ Precio por debajo del catálogo</li>
+          <li>✦ Envío gratis desde {cop(PROMOS.envioGratisDesde)}</li>
+          <li>✦ {PROMOS.descuentoPct}% en {PROMOS.descuentoZona} desde {cop(PROMOS.descuentoDesde)}</li>
+          <li>✦ Válido para {CICLO.nombre}</li>
+        </ul>
+      </header>
+
+      {esPerfume && (
+        <a class="aviso-test" href={url('test-de-perfume')}>
+          <span>✦</span>
+          <div><strong>¿No sabes cuál elegir?</strong> Haz el test «¿Qué manuscrito eres?» y descubre tu familia olfativa en 2 minutos.</div>
+          <span>→</span>
+        </a>
+      )}
+
+      <p class="mono" style="color:var(--tinta-suave);margin:2rem 0 1rem">{prods.length} fichas en este estante</p>
+      <div class="rejilla">{prods.map((p) => <Ficha p={p} />)}</div>
+    </div>
+  </section>
+  {l.faqs && <Faq faqs={l.faqs} titulo={`Preguntas sobre ${l.h1.split(' ')[0]}`} />}
+</Base>
+
+<style>
+  .cab-landing { display: grid; gap: 2rem; align-items: end; padding-bottom: 2rem; border-bottom: 1px solid rgba(30,42,68,.12); }
+  @media (min-width: 900px) { .cab-landing { grid-template-columns: 1.6fr 1fr; } }
+  .cab-landing h1 { font-size: clamp(2rem, 5vw, 3.4rem); }
+  .cab-landing .antetitulo { color: var(--c, var(--terracota)); }
+  .beneficios { list-style: none; padding: 1.2rem 1.4rem; margin: 0; background: var(--papel); border-radius: var(--r); display: grid; gap: .5rem; font-size: .95rem; border-left: 4px solid var(--c, var(--oro)); }
+  .aviso-test { display: flex; gap: 1rem; align-items: center; margin-top: 1.5rem; padding: 1rem 1.3rem; border-radius: var(--r); background: var(--tinta); color: var(--pergamino); text-decoration: none; }
+  .aviso-test > span { color: var(--oro); font-size: 1.4rem; }
+  .aviso-test div { flex: 1; }
+</style>

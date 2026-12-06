@@ -1,0 +1,26 @@
+---
+import type { Producto } from '../data/catalogo';
+import { ahorroPct, numFicha, CATEGORIAS } from '../data/catalogo';
+import { botellaSVG } from '../lib/botella';
+import { cop, url } from '../lib/format';
+interface Props { p: Producto; }
+const { p } = Astro.props;
+const enlace = url(`producto/${p.id}`);
+---
+<article class="ficha" style={`--c:${p.color}`} data-id={p.id} data-brand={p.brand} data-cat={p.category} data-fam={p.family ?? ''} data-gen={p.gender} data-precio={p.price} data-texto={`${p.name} ${p.line} ${p.brand} ${p.family ?? ''} ${CATEGORIAS[p.category] ?? ''}`.toLowerCase()}>
+  <a class="ficha-img" href={enlace} aria-label={p.name} tabindex="-1">
+    <span class="ficha-num">{numFicha(p)}</span>
+    {ahorroPct(p) > 0 && <span class="sello-ahorro">−{ahorroPct(p)}%</span>}
+    <Fragment set:html={botellaSVG(p)} />
+  </a>
+  <div class="ficha-cuerpo">
+    <span class="ficha-marca">{p.brand}{p.bestseller && ' · ★ Favorito'}</span>
+    <h3 class="ficha-nombre"><a href={enlace}>{p.name}</a></h3>
+    <span class="ficha-meta">{p.size}{p.family ? ` · ${p.family}` : ''}</span>
+    <div class="precios">
+      <span class="precio">{cop(p.price)}</span>
+      <span class="precio-lista" aria-label={`Precio catálogo ${cop(p.priceList)}`}>{cop(p.priceList)}</span>
+    </div>
+    <button class="btn btn-tinta btn-bloque" type="button" data-agregar={p.id}>Agregar</button>
+  </div>
+</article>

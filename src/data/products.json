@@ -1,32 +1,537 @@
 [
-  {"id":"nat-kaiak-cl-m","brand":"natura","name":"Kaiak Clásico","line":"Kaiak","category":"perfumeria","family":"fresco","gender":"el","size":"100 ml","priceList":159900,"price":139900,"color":"#2f7f8a","bestseller":true,"occasions":["diario","regalo"],"desc":"Fresco acuático y aromático: el clásico que huele a mar abierto."},
-  {"id":"nat-kaiak-f","brand":"natura","name":"Kaiak Femenino","line":"Kaiak","category":"perfumeria","family":"fresco","gender":"ella","size":"100 ml","priceList":159900,"price":139900,"color":"#7cc0c9","occasions":["diario"],"desc":"Frescura floral con acordes acuáticos, ligera y luminosa."},
-  {"id":"nat-essencial-m","brand":"natura","name":"Essencial Exclusivo","line":"Essencial","category":"perfumeria","family":"amaderado","gender":"el","size":"100 ml","priceList":249900,"price":219900,"color":"#3b2a20","bestseller":true,"occasions":["noche","regalo"],"desc":"Amaderado intenso con especias: elegancia que se queda."},
-  {"id":"nat-essencial-f","brand":"natura","name":"Essencial Feminino","line":"Essencial","category":"perfumeria","family":"floral","gender":"ella","size":"100 ml","priceList":239900,"price":209900,"color":"#b8866b","occasions":["noche","regalo"],"desc":"Floral amaderado y sofisticado, con estela marcada."},
-  {"id":"nat-luna","brand":"natura","name":"Luna Clásico","line":"Luna","category":"perfumeria","family":"chipre","gender":"ella","size":"75 ml","priceList":189900,"price":164900,"color":"#8a6aa8","occasions":["noche"],"desc":"Chipre floral con pimienta rosa: misterio y carácter."},
-  {"id":"nat-humor","brand":"natura","name":"Humor Meu Primeiro","line":"Humor","category":"perfumeria","family":"gourmand","gender":"ella","size":"75 ml","priceList":139900,"price":119900,"color":"#e48aa0","occasions":["diario","regalo"],"desc":"Dulce y divertido, para el día a día con buen humor."},
-  {"id":"nat-ekos-castana","brand":"natura","name":"Ekos Castaña Pulpa Hidratante","line":"Ekos","category":"cuerpo","family":null,"gender":"unisex","size":"400 ml","priceList":69900,"price":58900,"color":"#a86f3c","bestseller":true,"occasions":["diario","autocuidado"],"desc":"Hidratación nutritiva con castaña de la Amazonía."},
-  {"id":"nat-ekos-maracuya","brand":"natura","name":"Ekos Maracuyá Aceite Trifásico","line":"Ekos","category":"cuerpo","family":"citrico","gender":"unisex","size":"200 ml","priceList":89900,"price":76900,"color":"#e5a628","occasions":["autocuidado","regalo"],"desc":"Aceite corporal relajante con aroma a maracuyá."},
-  {"id":"nat-tododia-frambuesa","brand":"natura","name":"Tododia Frambuesa y Pimienta Rosa","line":"Tododia","category":"cuerpo","family":"gourmand","gender":"ella","size":"400 ml","priceList":49900,"price":41900,"color":"#c0435c","occasions":["diario"],"desc":"Crema corporal de textura ligera y aroma frutal."},
-  {"id":"nat-chronos-serum","brand":"natura","name":"Chronos Sérum Antiseñales","line":"Chronos","category":"rostro","family":null,"gender":"unisex","size":"30 ml","priceList":129900,"price":109900,"color":"#c9b8a6","occasions":["autocuidado"],"desc":"Sérum para líneas de expresión y firmeza."},
-  {"id":"nat-una-base","brand":"natura","name":"Una Base Líquida","line":"Una","category":"maquillaje","family":null,"gender":"ella","size":"30 ml","priceList":89900,"price":76900,"color":"#d9a382","occasions":["diario"],"desc":"Cobertura media, acabado natural y larga duración."},
-  {"id":"nat-homem","brand":"natura","name":"Natura Homem Essence","line":"Homem","category":"perfumeria","family":"amaderado","gender":"el","size":"100 ml","priceList":229900,"price":199900,"color":"#1f2a36","occasions":["noche","regalo"],"desc":"Amaderado moderno con cardamomo y café."},
-  {"id":"avn-faraway","brand":"avon","name":"Far Away","line":"Far Away","category":"perfumeria","family":"ambar","gender":"ella","size":"50 ml","priceList":89900,"price":74900,"color":"#b8483a","bestseller":true,"occasions":["noche","regalo"],"desc":"Oriental floral con vainilla y ámbar: un ícono."},
-  {"id":"avn-lbd","brand":"avon","name":"Little Black Dress","line":"Little Black Dress","category":"perfumeria","family":"floral","gender":"ella","size":"50 ml","priceList":79900,"price":66900,"color":"#20191c","bestseller":true,"occasions":["noche"],"desc":"Floral chic, el perfume del vestido negro."},
-  {"id":"avn-imari","brand":"avon","name":"Imari","line":"Imari","category":"perfumeria","family":"ambar","gender":"ella","size":"50 ml","priceList":69900,"price":57900,"color":"#7d2140","occasions":["noche"],"desc":"Oriental intenso con almizcle y especias."},
-  {"id":"avn-blacksuede","brand":"avon","name":"Black Suede","line":"Black Suede","category":"perfumeria","family":"amaderado","gender":"el","size":"125 ml","priceList":79900,"price":64900,"color":"#2b2523","bestseller":true,"occasions":["diario","regalo"],"desc":"Cuero y maderas suaves: el clásico masculino de Avon."},
-  {"id":"avn-wildcountry","brand":"avon","name":"Wild Country","line":"Wild Country","category":"perfumeria","family":"amaderado","gender":"el","size":"125 ml","priceList":59900,"price":49900,"color":"#6b4a2b","occasions":["diario"],"desc":"Aromático amaderado de espíritu libre."},
-  {"id":"avn-anew","brand":"avon","name":"Anew Crema Renovadora Noche","line":"Anew","category":"rostro","family":null,"gender":"ella","size":"50 g","priceList":89900,"price":72900,"color":"#d7c6e6","occasions":["autocuidado"],"desc":"Tratamiento nocturno para renovar la piel."},
-  {"id":"avn-powerstay","brand":"avon","name":"Power Stay Labial Líquido","line":"Power Stay","category":"maquillaje","family":null,"gender":"ella","size":"7 ml","priceList":39900,"price":31900,"color":"#a5203c","occasions":["noche","regalo"],"desc":"Labial mate de larga duración que no transfiere."},
-  {"id":"avn-care-manos","brand":"avon","name":"Avon Care Crema de Manos","line":"Avon Care","category":"cuerpo","family":null,"gender":"unisex","size":"75 g","priceList":15900,"price":12900,"color":"#f2c6c2","occasions":["diario","detalle"],"desc":"El detalle perfecto: hidratación diaria para manos."},
-  {"id":"avn-musk","brand":"avon","name":"Musk Marine","line":"Musk","category":"perfumeria","family":"fresco","gender":"el","size":"200 ml","priceList":34900,"price":27900,"color":"#2c5d8a","occasions":["diario","detalle"],"desc":"Colonia fresca para todos los días."},
-  {"id":"yan-ccori","brand":"yanbal","name":"Ccori","line":"Ccori","category":"perfumeria","family":"floral","gender":"ella","size":"50 ml","priceList":199900,"price":174900,"color":"#c99a2e","bestseller":true,"occasions":["noche","regalo"],"desc":"Floral luminoso inspirado en el oro: sofisticado y cálido."},
-  {"id":"yan-gaia","brand":"yanbal","name":"Gaia","line":"Gaia","category":"perfumeria","family":"floral","gender":"ella","size":"50 ml","priceList":179900,"price":154900,"color":"#6f9a5b","occasions":["diario","regalo"],"desc":"Floral verde y natural, conexión con la tierra."},
-  {"id":"yan-osadia","brand":"yanbal","name":"Osadía","line":"Osadía","category":"perfumeria","family":"ambar","gender":"ella","size":"50 ml","priceList":169900,"price":146900,"color":"#8c1f2d","occasions":["noche"],"desc":"Oriental audaz para quien no pasa desapercibida."},
-  {"id":"yan-ohm","brand":"yanbal","name":"Ohm","line":"Ohm","category":"perfumeria","family":"amaderado","gender":"el","size":"90 ml","priceList":189900,"price":164900,"color":"#203a4c","bestseller":true,"occasions":["diario","regalo"],"desc":"Amaderado aromático, equilibrio y presencia."},
-  {"id":"yan-temptation","brand":"yanbal","name":"Temptation","line":"Temptation","category":"perfumeria","family":"ambar","gender":"el","size":"100 ml","priceList":169900,"price":146900,"color":"#4a2617","occasions":["noche"],"desc":"Oriental especiado y seductor."},
-  {"id":"yan-total-look","brand":"yanbal","name":"Pestañina Volumen","line":"Maquillaje","category":"maquillaje","family":null,"gender":"ella","size":"9 g","priceList":49900,"price":41900,"color":"#2a2a2a","occasions":["diario"],"desc":"Volumen y definición en una pasada."},
-  {"id":"yan-crema-facial","brand":"yanbal","name":"Crema Facial Hidratante","line":"Cuidado facial","category":"rostro","family":null,"gender":"unisex","size":"50 g","priceList":79900,"price":66900,"color":"#e9dcc9","occasions":["autocuidado"],"desc":"Hidratación diaria para todo tipo de piel."},
-  {"id":"nat-mamae-bebe","brand":"natura","name":"Mamá y Bebé Colonia","line":"Mamá y Bebé","category":"ninos","family":"floral","gender":"unisex","size":"100 ml","priceList":69900,"price":58900,"color":"#f4d9a8","occasions":["regalo","detalle"],"desc":"Suave y delicada, para el vínculo de los primeros días."},
-  {"id":"nat-ekos-shampoo","brand":"natura","name":"Ekos Patauá Shampoo","line":"Ekos","category":"cabello","family":null,"gender":"unisex","size":"300 ml","priceList":45900,"price":38900,"color":"#56713b","occasions":["diario"],"desc":"Fortalece y reduce la caída con aceite de patauá."}
+ {
+  "id": "nat-kaiak-cl-m",
+  "brand": "natura",
+  "name": "Kaiak Clásico",
+  "line": "Kaiak",
+  "category": "perfumeria",
+  "family": "fresco",
+  "gender": "el",
+  "size": "100 ml",
+  "priceList": 159900,
+  "price": 139900,
+  "color": "#2f7f8a",
+  "bestseller": true,
+  "occasions": [
+   "diario",
+   "regalo"
+  ],
+  "desc": "Fresco acuático y aromático: el clásico que huele a mar abierto."
+ },
+ {
+  "id": "nat-kaiak-f",
+  "brand": "natura",
+  "name": "Kaiak Femenino",
+  "line": "Kaiak",
+  "category": "perfumeria",
+  "family": "fresco",
+  "gender": "ella",
+  "size": "100 ml",
+  "priceList": 159900,
+  "price": 139900,
+  "color": "#7cc0c9",
+  "occasions": [
+   "diario"
+  ],
+  "desc": "Frescura floral con acordes acuáticos, ligera y luminosa."
+ },
+ {
+  "id": "nat-essencial-m",
+  "brand": "natura",
+  "name": "Essencial Exclusivo",
+  "line": "Essencial",
+  "category": "perfumeria",
+  "family": "amaderado",
+  "gender": "el",
+  "size": "100 ml",
+  "priceList": 249900,
+  "price": 219900,
+  "color": "#3b2a20",
+  "bestseller": true,
+  "occasions": [
+   "noche",
+   "regalo"
+  ],
+  "desc": "Amaderado intenso con especias: elegancia que se queda."
+ },
+ {
+  "id": "nat-essencial-f",
+  "brand": "natura",
+  "name": "Essencial Feminino",
+  "line": "Essencial",
+  "category": "perfumeria",
+  "family": "floral",
+  "gender": "ella",
+  "size": "100 ml",
+  "priceList": 239900,
+  "price": 209900,
+  "color": "#b8866b",
+  "occasions": [
+   "noche",
+   "regalo"
+  ],
+  "desc": "Floral amaderado y sofisticado, con estela marcada."
+ },
+ {
+  "id": "nat-luna",
+  "brand": "natura",
+  "name": "Luna Clásico",
+  "line": "Luna",
+  "category": "perfumeria",
+  "family": "chipre",
+  "gender": "ella",
+  "size": "75 ml",
+  "priceList": 189900,
+  "price": 164900,
+  "color": "#8a6aa8",
+  "occasions": [
+   "noche"
+  ],
+  "desc": "Chipre floral con pimienta rosa: misterio y carácter."
+ },
+ {
+  "id": "nat-humor",
+  "brand": "natura",
+  "name": "Humor Meu Primeiro",
+  "line": "Humor",
+  "category": "perfumeria",
+  "family": "gourmand",
+  "gender": "ella",
+  "size": "75 ml",
+  "priceList": 139900,
+  "price": 119900,
+  "color": "#e48aa0",
+  "occasions": [
+   "diario",
+   "regalo"
+  ],
+  "desc": "Dulce y divertido, para el día a día con buen humor."
+ },
+ {
+  "id": "nat-ekos-castana",
+  "brand": "natura",
+  "name": "Ekos Castaña Pulpa Hidratante",
+  "line": "Ekos",
+  "category": "cuerpo",
+  "family": null,
+  "gender": "unisex",
+  "size": "400 ml",
+  "priceList": 69900,
+  "price": 58900,
+  "color": "#a86f3c",
+  "bestseller": true,
+  "occasions": [
+   "diario",
+   "autocuidado"
+  ],
+  "desc": "Hidratación nutritiva con castaña de la Amazonía."
+ },
+ {
+  "id": "nat-ekos-maracuya",
+  "brand": "natura",
+  "name": "Ekos Maracuyá Aceite Trifásico",
+  "line": "Ekos",
+  "category": "cuerpo",
+  "family": "citrico",
+  "gender": "unisex",
+  "size": "200 ml",
+  "priceList": 89900,
+  "price": 76900,
+  "color": "#e5a628",
+  "occasions": [
+   "autocuidado",
+   "regalo"
+  ],
+  "desc": "Aceite corporal relajante con aroma a maracuyá."
+ },
+ {
+  "id": "nat-tododia-frambuesa",
+  "brand": "natura",
+  "name": "Tododia Frambuesa y Pimienta Rosa",
+  "line": "Tododia",
+  "category": "cuerpo",
+  "family": "gourmand",
+  "gender": "ella",
+  "size": "400 ml",
+  "priceList": 49900,
+  "price": 41900,
+  "color": "#c0435c",
+  "occasions": [
+   "diario"
+  ],
+  "desc": "Crema corporal de textura ligera y aroma frutal."
+ },
+ {
+  "id": "nat-chronos-serum",
+  "brand": "natura",
+  "name": "Chronos Sérum Antiseñales",
+  "line": "Chronos",
+  "category": "rostro",
+  "family": null,
+  "gender": "unisex",
+  "size": "30 ml",
+  "priceList": 129900,
+  "price": 109900,
+  "color": "#c9b8a6",
+  "occasions": [
+   "autocuidado"
+  ],
+  "desc": "Sérum para líneas de expresión y firmeza."
+ },
+ {
+  "id": "nat-una-base",
+  "brand": "natura",
+  "name": "Una Base Líquida",
+  "line": "Una",
+  "category": "maquillaje",
+  "family": null,
+  "gender": "ella",
+  "size": "30 ml",
+  "priceList": 89900,
+  "price": 76900,
+  "color": "#d9a382",
+  "occasions": [
+   "diario"
+  ],
+  "desc": "Cobertura media, acabado natural y larga duración."
+ },
+ {
+  "id": "nat-homem",
+  "brand": "natura",
+  "name": "Natura Homem Essence",
+  "line": "Homem",
+  "category": "perfumeria",
+  "family": "amaderado",
+  "gender": "el",
+  "size": "100 ml",
+  "priceList": 229900,
+  "price": 199900,
+  "color": "#1f2a36",
+  "occasions": [
+   "noche",
+   "regalo"
+  ],
+  "desc": "Amaderado moderno con cardamomo y café."
+ },
+ {
+  "id": "avn-faraway",
+  "brand": "avon",
+  "name": "Far Away",
+  "line": "Far Away",
+  "category": "perfumeria",
+  "family": "ambar",
+  "gender": "ella",
+  "size": "50 ml",
+  "priceList": 89900,
+  "price": 74900,
+  "color": "#b8483a",
+  "bestseller": true,
+  "occasions": [
+   "noche",
+   "regalo"
+  ],
+  "desc": "Oriental floral con vainilla y ámbar: un ícono."
+ },
+ {
+  "id": "avn-softmusk",
+  "brand": "avon",
+  "name": "Soft Musk",
+  "line": "Musk",
+  "category": "perfumeria",
+  "family": "floral",
+  "gender": "ella",
+  "size": "50 ml",
+  "priceList": 59900,
+  "price": 49900,
+  "color": "#e8b7c3",
+  "bestseller": true,
+  "occasions": [
+   "diario",
+   "regalo"
+  ],
+  "desc": "Almizcle suave y empolvado, cómodo de llevar todo el día."
+ },
+ {
+  "id": "avn-imari",
+  "brand": "avon",
+  "name": "Imari Corset",
+  "line": "Imari",
+  "category": "perfumeria",
+  "family": "ambar",
+  "gender": "ella",
+  "size": "50 ml",
+  "priceList": 69900,
+  "price": 57900,
+  "color": "#7d2140",
+  "occasions": [
+   "noche"
+  ],
+  "desc": "Oriental intenso con almizcle y especias."
+ },
+ {
+  "id": "avn-blacksuede",
+  "brand": "avon",
+  "name": "Black Suede",
+  "line": "Black Suede",
+  "category": "perfumeria",
+  "family": "amaderado",
+  "gender": "el",
+  "size": "125 ml",
+  "priceList": 79900,
+  "price": 64900,
+  "color": "#2b2523",
+  "bestseller": true,
+  "occasions": [
+   "diario",
+   "regalo"
+  ],
+  "desc": "Cuero y maderas suaves: el clásico masculino de Avon."
+ },
+ {
+  "id": "avn-wildcountry",
+  "brand": "avon",
+  "name": "Wild Country",
+  "line": "Wild Country",
+  "category": "perfumeria",
+  "family": "amaderado",
+  "gender": "el",
+  "size": "125 ml",
+  "priceList": 59900,
+  "price": 49900,
+  "color": "#6b4a2b",
+  "occasions": [
+   "diario"
+  ],
+  "desc": "Aromático amaderado de espíritu libre."
+ },
+ {
+  "id": "avn-anew",
+  "brand": "avon",
+  "name": "Anew Crema Renovadora Noche",
+  "line": "Anew",
+  "category": "rostro",
+  "family": null,
+  "gender": "ella",
+  "size": "50 g",
+  "priceList": 89900,
+  "price": 72900,
+  "color": "#d7c6e6",
+  "occasions": [
+   "autocuidado"
+  ],
+  "desc": "Tratamiento nocturno para renovar la piel."
+ },
+ {
+  "id": "avn-powerstay",
+  "brand": "avon",
+  "name": "Power Stay Labial Líquido",
+  "line": "Power Stay",
+  "category": "maquillaje",
+  "family": null,
+  "gender": "ella",
+  "size": "7 ml",
+  "priceList": 39900,
+  "price": 31900,
+  "color": "#a5203c",
+  "occasions": [
+   "noche",
+   "regalo"
+  ],
+  "desc": "Labial mate de larga duración que no transfiere."
+ },
+ {
+  "id": "avn-care-manos",
+  "brand": "avon",
+  "name": "Avon Care Crema de Manos",
+  "line": "Avon Care",
+  "category": "cuerpo",
+  "family": null,
+  "gender": "unisex",
+  "size": "75 g",
+  "priceList": 15900,
+  "price": 12900,
+  "color": "#f2c6c2",
+  "occasions": [
+   "diario",
+   "detalle"
+  ],
+  "desc": "El detalle perfecto: hidratación diaria para manos."
+ },
+ {
+  "id": "avn-musk",
+  "brand": "avon",
+  "name": "Musk Marine",
+  "line": "Musk",
+  "category": "perfumeria",
+  "family": "fresco",
+  "gender": "el",
+  "size": "200 ml",
+  "priceList": 34900,
+  "price": 27900,
+  "color": "#2c5d8a",
+  "occasions": [
+   "diario",
+   "detalle"
+  ],
+  "desc": "Colonia fresca para todos los días."
+ },
+ {
+  "id": "yan-ccori",
+  "brand": "yanbal",
+  "name": "Ccori",
+  "line": "Ccori",
+  "category": "perfumeria",
+  "family": "floral",
+  "gender": "ella",
+  "size": "50 ml",
+  "priceList": 199900,
+  "price": 174900,
+  "color": "#c99a2e",
+  "bestseller": true,
+  "occasions": [
+   "noche",
+   "regalo"
+  ],
+  "desc": "Floral luminoso inspirado en el oro: sofisticado y cálido."
+ },
+ {
+  "id": "yan-gaia",
+  "brand": "yanbal",
+  "name": "Gaia",
+  "line": "Gaia",
+  "category": "perfumeria",
+  "family": "floral",
+  "gender": "ella",
+  "size": "50 ml",
+  "priceList": 179900,
+  "price": 154900,
+  "color": "#6f9a5b",
+  "occasions": [
+   "diario",
+   "regalo"
+  ],
+  "desc": "Floral verde y natural, conexión con la tierra."
+ },
+ {
+  "id": "yan-osadia",
+  "brand": "yanbal",
+  "name": "Osadía",
+  "line": "Osadía",
+  "category": "perfumeria",
+  "family": "ambar",
+  "gender": "ella",
+  "size": "50 ml",
+  "priceList": 169900,
+  "price": 146900,
+  "color": "#8c1f2d",
+  "occasions": [
+   "noche"
+  ],
+  "desc": "Oriental audaz para quien no pasa desapercibida."
+ },
+ {
+  "id": "yan-ohm",
+  "brand": "yanbal",
+  "name": "Ohm",
+  "line": "Ohm",
+  "category": "perfumeria",
+  "family": "amaderado",
+  "gender": "el",
+  "size": "90 ml",
+  "priceList": 189900,
+  "price": 164900,
+  "color": "#203a4c",
+  "bestseller": true,
+  "occasions": [
+   "diario",
+   "regalo"
+  ],
+  "desc": "Amaderado aromático, equilibrio y presencia."
+ },
+ {
+  "id": "yan-temptation",
+  "brand": "yanbal",
+  "name": "Temptation",
+  "line": "Temptation",
+  "category": "perfumeria",
+  "family": "ambar",
+  "gender": "el",
+  "size": "100 ml",
+  "priceList": 169900,
+  "price": 146900,
+  "color": "#4a2617",
+  "occasions": [
+   "noche"
+  ],
+  "desc": "Oriental especiado y seductor."
+ },
+ {
+  "id": "yan-total-look",
+  "brand": "yanbal",
+  "name": "Pestañina Volumen",
+  "line": "Maquillaje",
+  "category": "maquillaje",
+  "family": null,
+  "gender": "ella",
+  "size": "9 g",
+  "priceList": 49900,
+  "price": 41900,
+  "color": "#2a2a2a",
+  "occasions": [
+   "diario"
+  ],
+  "desc": "Volumen y definición en una pasada."
+ },
+ {
+  "id": "yan-crema-facial",
+  "brand": "yanbal",
+  "name": "Crema Facial Hidratante",
+  "line": "Cuidado facial",
+  "category": "rostro",
+  "family": null,
+  "gender": "unisex",
+  "size": "50 g",
+  "priceList": 79900,
+  "price": 66900,
+  "color": "#e9dcc9",
+  "occasions": [
+   "autocuidado"
+  ],
+  "desc": "Hidratación diaria para todo tipo de piel."
+ },
+ {
+  "id": "nat-mamae-bebe",
+  "brand": "natura",
+  "name": "Mamá y Bebé Colonia",
+  "line": "Mamá y Bebé",
+  "category": "ninos",
+  "family": "floral",
+  "gender": "unisex",
+  "size": "100 ml",
+  "priceList": 69900,
+  "price": 58900,
+  "color": "#f4d9a8",
+  "occasions": [
+   "regalo",
+   "detalle"
+  ],
+  "desc": "Suave y delicada, para el vínculo de los primeros días."
+ },
+ {
+  "id": "nat-ekos-shampoo",
+  "brand": "natura",
+  "name": "Ekos Patauá Shampoo",
+  "line": "Ekos",
+  "category": "cabello",
+  "family": null,
+  "gender": "unisex",
+  "size": "300 ml",
+  "priceList": 45900,
+  "price": 38900,
+  "color": "#56713b",
+  "occasions": [
+   "diario"
+  ],
+  "desc": "Fortalece y reduce la caída con aceite de patauá."
+ }
 ]

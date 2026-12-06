@@ -1,0 +1,22 @@
+---
+import Prosa from '../layouts/Prosa.astro';
+import { PROMOS, NEGOCIO } from '../data/config';
+import { cop, url } from '../lib/format';
+---
+<Prosa title="Cómo Comprar Natura, Avon y Yanbal por WhatsApp | Alejandría" description="Arma tu pedido, envíalo por WhatsApp y recíbelo en casa. Así funciona comprar en Alejandría, paso a paso." h1="Cómo comprar" antetitulo="Guía rápida">
+  <p class="lead">Comprar en {NEGOCIO.nombre} es como pedirle a tu consultora de confianza, pero sin esperar a que pase con la revista.</p>
+  <h2>1. Arma tu pedido</h2>
+  <p>Explora el <a href={url('catalogo')}>catálogo</a> y toca «Agregar». Puedes mezclar Natura, Avon y Yanbal en un mismo pedido. Tu pedido se guarda en tu celular aunque cierres la página.</p>
+  <h2>2. Revisa tus beneficios</h2>
+  <ul>
+    <li><strong>Envío gratis</strong> en pedidos desde {cop(PROMOS.envioGratisDesde)}.</li>
+    <li><strong>{PROMOS.descuentoPct}% de descuento</strong> si tu pedido suma {cop(PROMOS.descuentoDesde)} o más y lo recibes en {PROMOS.descuentoZona}.</li>
+  </ul>
+  <p>La barra de tu pedido te dice exactamente cuánto te falta para cada beneficio.</p>
+  <h2>3. Envíalo por WhatsApp</h2>
+  <p>Escribe tu nombre, barrio y forma de pago, y toca «Enviar pedido por WhatsApp». Se abre el chat con tu pedido ya escrito: solo tienes que enviarlo.</p>
+  <h2>4. Te confirmo y lo recibes</h2>
+  <p>Te respondo con la disponibilidad y la fecha de entrega. Los productos en inventario llegan en 24 a 48 horas en Bogotá; los que se piden a la marca llegan después del cierre del ciclo.</p>
+  <h2>Formas de pago</h2>
+  <p>Nequi, Daviplata, transferencia/Bre-B o efectivo contraentrega en Bogotá. Por seguridad, los datos de pago te los doy solo por chat después de confirmar tu pedido: nunca te pediremos pagar a un número distinto al de {NEGOCIO.whatsappVisible}.</p>
+</Prosa>

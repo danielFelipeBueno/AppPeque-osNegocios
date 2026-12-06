@@ -1,0 +1,42 @@
+---
+// Página estática por resultado: es la que se comparte, con su propia vista previa.
+import Base from '../layouts/Base.astro';
+import Ficha from './Ficha.astro';
+import { QUIZZES, type Perfil } from '../data/quizzes';
+import { PRODUCTOS } from '../data/catalogo';
+import { url } from '../lib/format';
+interface Props { id: keyof typeof QUIZZES; perfil: Perfil }
+const { id, perfil } = Astro.props;
+const quiz = QUIZZES[id];
+const prods = PRODUCTOS.filter((p) => (!perfil.filtro.category || perfil.filtro.category.includes(p.category)) && (!perfil.filtro.family || (p.family && perfil.filtro.family.includes(p.family)))).slice(0, 4);
+---
+<Base title={`${perfil.nombre} · ${quiz.titulo} | Alejandría`} description={`${perfil.desc} ${quiz.compartirPregunta} Haz el test gratis.`} imagen={url(`og/${id}-${perfil.slug}.png`)}>
+  <div class="envoltura migas"><a href={url()}>Inicio</a> / <a href={url(quiz.ruta)}>{quiz.titulo}</a> / {perfil.nombre}</div>
+  <section class="seccion perfil" style={`--pc:${perfil.color};--pa:${perfil.acento}`}>
+    <div class="envoltura perfil-grid">
+      <div class="perfil-sello" aria-hidden="true"><span>{perfil.simbolo}</span></div>
+      <div>
+        <p class="antetitulo">{quiz.titulo}</p>
+        <h1>{perfil.nombre}</h1>
+        <p class="etq">{perfil.etiqueta}</p>
+        <p class="lead">{perfil.desc}</p>
+        <p class="mono" style="color:var(--tinta-suave)">{perfil.palabras.join(' · ')}</p>
+        <a class="btn btn-primario" href={url(quiz.ruta)}>{quiz.compartirPregunta} Haz el test →</a>
+      </div>
+    </div>
+  </section>
+  {prods.length > 0 && (
+    <section class="seccion" style="padding-top:0"><div class="envoltura">
+      <p class="antetitulo">Fichas para {perfil.nombre}</p>
+      <div class="rejilla">{prods.map((p) => <Ficha p={p} />)}</div>
+    </div></section>
+  )}
+</Base>
+<style>
+  .perfil-grid { display: grid; gap: 2.5rem; align-items: center; }
+  @media (min-width: 860px) { .perfil-grid { grid-template-columns: 340px 1fr; } }
+  .perfil-sello { aspect-ratio: 1; max-width: 340px; width: 100%; margin-inline: auto; border-radius: 50%; display: grid; place-items: center; background: radial-gradient(circle, var(--pc), #1e2a44 75%); box-shadow: inset 0 0 0 10px var(--pergamino), inset 0 0 0 12px var(--oro), var(--sombra-alta); }
+  .perfil-sello span { font-size: 7rem; color: var(--pa); font-family: var(--f-titulo); }
+  .perfil h1 { color: var(--pc); }
+  .etq { font-family: var(--f-titulo); font-style: italic; font-size: 1.4rem; color: var(--terracota); }
+</style>

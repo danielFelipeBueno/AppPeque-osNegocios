@@ -1,0 +1,267 @@
+---
+import type { Quiz } from '../data/quizzes';
+interface Props { quiz: Quiz }
+const { quiz } = Astro.props;
+const conModo = quiz.id === 'oraculo';
+---
+<section class="quiz" data-quiz={quiz.id}>
+  <!-- Portada -->
+  <div class="q-pantalla q-portada" data-paso="portada">
+    <p class="antetitulo">{quiz.subtitulo}</p>
+    <h1>{quiz.titulo}</h1>
+    <p class="lead">{quiz.intro}</p>
+    <p class="q-reto" hidden data-reto></p>
+    {conModo ? (
+      <div class="q-modos">
+        <button class="q-modo" type="button" data-empezar="regalo"><span>🎁</span><strong>Busco un regalo</strong><small>Responde pensando en esa persona</small></button>
+        <button class="q-modo" type="button" data-empezar="indirecta"><span>💌</span><strong>Quiero lanzar una indirecta</strong><small>Responde sobre ti y comparte tu resultado</small></button>
+      </div>
+    ) : (
+      <button class="btn btn-primario" type="button" data-empezar="normal">Empezar el test →</button>
+    )}
+    <p class="mono" style="margin-top:1.5rem;color:var(--tinta-suave)">{quiz.preguntas.length} preguntas · gratis · sin registrarte</p>
+    {quiz.aviso && <p class="q-aviso">{quiz.aviso}</p>}
+  </div>
+
+  <!-- Preguntas -->
+  <div class="q-pantalla" data-paso="preguntas" hidden>
+    <div class="q-progreso" aria-hidden="true"><span></span></div>
+    <p class="mono q-contador"></p>
+    <h2 class="q-pregunta" tabindex="-1"></h2>
+    <div class="q-opciones" role="group"></div>
+    <button class="q-atras" type="button" data-atras>← Anterior</button>
+  </div>
+
+  <!-- Resultado -->
+  <div class="q-pantalla q-resultado" data-paso="resultado" hidden>
+    <div class="q-res-grid">
+      <div class="q-tarjeta-prev"><canvas aria-label="Tarjeta de tu resultado"></canvas></div>
+      <div class="q-res-texto">
+        <p class="antetitulo" data-res-enc></p>
+        <h2 data-res-nombre></h2>
+        <p class="q-res-etiqueta" data-res-etiqueta></p>
+        <p data-res-desc></p>
+        <p class="q-compat" data-compat hidden></p>
+        <div class="q-recomienda"><span class="mono">Lo que te recomendamos</span><p data-res-rec></p></div>
+        <div class="q-acciones">
+          <button class="btn btn-primario" type="button" data-compartir>Compartir mi tarjeta</button>
+          <button class="btn btn-linea" type="button" data-descargar>Descargar para historias</button>
+          <a class="btn btn-linea" data-reto-enlace target="_blank" rel="noopener">Reta a una amiga</a>
+          <a class="btn btn-wa" data-wa target="_blank" rel="noopener">Pedir asesoría por WhatsApp</a>
+        </div>
+        <p class="q-tip">Tip: descarga la tarjeta, abre Instagram y súbela a tu historia. ✦</p>
+        <button class="q-atras" type="button" data-reiniciar>↺ Repetir el test</button>
+      </div>
+    </div>
+    <div class="q-productos">
+      <p class="antetitulo">Fichas para tu perfil</p>
+      <div class="rejilla" data-res-productos></div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { QUIZZES, perfilRitual, type Quiz, type Perfil } from '../data/quizzes';
+  import { PRODUCTOS } from '../data/catalogo';
+  import { dibujarTarjeta, compartirTarjeta, descargar } from '../lib/tarjeta';
+  import { enlaceWA } from '../lib/carrito-cliente';
+  import { fichaHTML } from '../lib/ficha-html';
+
+  const raiz = document.querySelector<HTMLElement>('.quiz');
+  if (raiz) iniciar(raiz);
+
+  function iniciar(raiz: HTMLElement) {
+    const quiz: Quiz = (QUIZZES as Record<string, Quiz>)[raiz.dataset.quiz!];
+    const base = document.documentElement.dataset.base || '/';
+    const pant = (n: string) => raiz.querySelectorAll<HTMLElement>('.q-pantalla').forEach((p) => (p.hidden = p.dataset.paso !== n));
+    let i = 0;
+    let modo = 'normal';
+    let respuestas: number[] = [];
+    let canvas: HTMLCanvasElement | null = null;
+    let perfil: Perfil;
+
+    // Reto de una amiga: ?vs=CODIGO
+    const vs = new URLSearchParams(location.search).get('vs');
+    const perfilVs = vs ? quiz.perfiles.find((p) => p.code === vs) : undefined;
+    if (perfilVs) {
+      const r = raiz.querySelector<HTMLElement>('[data-reto]')!;
+      r.hidden = false;
+      r.innerHTML = `✦ Una amiga es <strong>${perfilVs.nombre}</strong>. Haz el test y descubre qué tan compatibles son.`;
+    }
+
+    raiz.querySelectorAll<HTMLElement>('[data-empezar]').forEach((b) => b.addEventListener('click', () => {
+      modo = b.dataset.empezar!; i = 0; respuestas = []; pant('preguntas'); pintar();
+    }));
+    raiz.querySelector('[data-atras]')!.addEventListener('click', () => { if (i === 0) return pant('portada'); i--; respuestas.pop(); pintar(); });
+    raiz.querySelector('[data-reiniciar]')!.addEventListener('click', () => { pant('portada'); history.replaceState(null, '', location.pathname); });
+
+    function textoPregunta(q: string) {
+      if (modo !== 'indirecta') return q;
+      return q.replace('¿Para quién es?', '¿Quién eres tú?').replace('Su ', 'Tu ').replace('su ', 'tu ').replace('¿Cómo se arregla?', '¿Cómo te arreglas?').replace('Lo que más disfruta', 'Lo que más disfrutas');
+    }
+
+    function pintar() {
+      const q = quiz.preguntas[i];
+      raiz.querySelector<HTMLElement>('.q-progreso span')!.style.width = `${(i / quiz.preguntas.length) * 100}%`;
+      raiz.querySelector('.q-contador')!.textContent = `Pregunta ${i + 1} de ${quiz.preguntas.length}`;
+      const h = raiz.querySelector<HTMLElement>('.q-pregunta')!;
+      h.textContent = textoPregunta(q.q);
+      const ops = raiz.querySelector<HTMLElement>('.q-opciones')!;
+      ops.innerHTML = q.ops.map((o, k) => `<button type="button" class="q-op" data-k="${k}"><span class="q-letra">${'ABCD'[k]}</span>${o.t}</button>`).join('');
+      ops.querySelectorAll<HTMLElement>('.q-op').forEach((b) => b.addEventListener('click', () => {
+        b.classList.add('elegida');
+        respuestas[i] = Number(b.dataset.k);
+        setTimeout(() => { i++; i < quiz.preguntas.length ? pintar() : resultado(); }, 220);
+      }));
+      h.focus({ preventScroll: true });
+      raiz.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function calcular() {
+      const pts: Record<string, number> = {};
+      const extra: Record<string, string> = {};
+      quiz.preguntas.forEach((q, k) => {
+        const o = q.ops[respuestas[k]];
+        if (!o) return;
+        if (o.v) extra[q.id] = o.v;
+        if (q.id === 'presupuesto') extra.presupuestoTxt = o.t;
+        for (const [c, n] of Object.entries(o.p || {})) pts[c] = (pts[c] || 0) + n;
+      });
+      if (quiz.id === 'ritual') {
+        const r = perfilRitual(pts);
+        return { code: r.code, base: r.base, pts, extra };
+      }
+      const orden = quiz.perfiles.map((p) => p.code).sort((a, b) => (pts[b] || 0) - (pts[a] || 0));
+      let code = orden[0];
+      const empatados = orden.filter((c) => (pts[c] || 0) === (pts[code] || 0));
+      if (empatados.length > 1) {
+        for (const id of quiz.desempate) {
+          const k = quiz.preguntas.findIndex((q) => q.id === id);
+          const o = quiz.preguntas[k].ops[respuestas[k]];
+          const fav = Object.entries(o?.p || {}).sort((a, b) => b[1] - a[1])[0]?.[0];
+          if (fav && empatados.includes(fav)) { code = fav; break; }
+        }
+      }
+      const segundo = orden.find((c) => c !== code);
+      return { code, segundo, pts, extra };
+    }
+
+    // Rueda olfativa para la compatibilidad
+    const rueda = ['CI', 'AC', 'FL', 'CH', 'MA', 'AM', 'GO'];
+    const compat = (a: string, b: string) => {
+      const d = Math.abs(rueda.indexOf(a) - rueda.indexOf(b));
+      return [97, 84, 71, 58][Math.min(d, 7 - d)] ?? 60;
+    };
+
+    async function resultado() {
+      const r = calcular();
+      perfil = quiz.perfiles.find((p) => p.code === r.code)!;
+      const segundo = 'segundo' in r && r.segundo ? quiz.perfiles.find((p) => p.code === r.segundo) : undefined;
+      const baseRitual = 'base' in r && r.base && r.base !== r.code ? quiz.perfiles.find((p) => p.code === r.base) : undefined;
+      const encabezado = quiz.id === 'manuscrito' ? 'Mi manuscrito es' : quiz.id === 'ritual' ? 'Mi ritual de cuidado' : modo === 'indirecta' ? 'Pista para mi regalo' : 'El regalo ideal es';
+      const extraTxt = segundo && quiz.id === 'manuscrito' ? `Nota secundaria: ${segundo.etiqueta.replace('Familia ', '')}` : baseRitual ? `Base: ${baseRitual.etiqueta.toLowerCase()}` : undefined;
+
+      const $ = (s: string) => raiz.querySelector<HTMLElement>(s)!;
+      $('[data-res-enc]').textContent = encabezado;
+      $('[data-res-nombre]').textContent = perfil.nombre;
+      $('[data-res-etiqueta]').textContent = perfil.etiqueta + (extraTxt ? ` · ${extraTxt}` : '');
+      $('[data-res-desc]').textContent = perfil.desc;
+      $('[data-res-rec]').textContent = perfil.recomienda;
+      const res = raiz.querySelector<HTMLElement>('.q-resultado')!;
+      res.style.setProperty('--pc', perfil.color);
+      res.style.setProperty('--pa', perfil.acento);
+
+      let compatTxt: string | undefined;
+      if (perfilVs && quiz.id === 'manuscrito') {
+        const n = compat(perfil.code, perfilVs.code);
+        compatTxt = `${n}% compatibles con ${perfilVs.nombre}`;
+        const c = $('[data-compat]'); c.hidden = false;
+        c.innerHTML = `✦ <strong>${n}% de compatibilidad</strong> con tu amiga (${perfilVs.nombre}). ${n > 80 ? '¡Podrían compartir perfume!' : 'Son complementarias: perfecto para intercambiar regalos.'}`;
+      }
+
+      // Productos recomendados
+      const presu = Number(r.extra.presupuesto) || Infinity;
+      const estilo = r.extra.estilo;
+      let prods = PRODUCTOS.filter((p) =>
+        (!perfil.filtro.category || perfil.filtro.category.includes(p.category)) &&
+        (!perfil.filtro.family || (p.family && perfil.filtro.family.includes(p.family))) &&
+        (!estilo || estilo === 'unisex' || p.gender === estilo || p.gender === 'unisex'));
+      if (presu !== Infinity) { const bajo = prods.filter((p) => p.price <= presu); if (bajo.length) prods = bajo; }
+      if (!prods.length) prods = PRODUCTOS.filter((p) => p.bestseller);
+      $('[data-res-productos]').innerHTML = prods.slice(0, 4).map((p) => fichaHTML(p, base)).join('');
+
+      // Enlaces
+      const urlPerfil = `${location.origin}${base}${quiz.ruta.replace(/^\//, '')}/${perfil.slug}`;
+      const wa = quiz.waPlantilla(perfil, { ...r.extra, para: r.extra.para });
+      $('[data-wa]').setAttribute('href', enlaceWA(wa));
+      const reto = raiz.querySelector<HTMLAnchorElement>('[data-reto-enlace]')!;
+      if (quiz.id === 'oraculo' && modo === 'regalo') reto.hidden = true;
+      else {
+        reto.hidden = false;
+        const urlReto = `${location.origin}${base}${quiz.ruta.replace(/^\//, '')}?vs=${perfil.code}`;
+        reto.href = `https://wa.me/?text=${encodeURIComponent(`Hice el test de Alejandría y soy ${perfil.nombre} ✦ ${quiz.compartirPregunta} ${urlReto}`)}`;
+        reto.textContent = quiz.id === 'oraculo' ? 'Mandar la indirecta' : 'Reta a una amiga';
+      }
+      const compartirBtn = $('[data-compartir]');
+      compartirBtn.hidden = quiz.id === 'oraculo' && modo === 'regalo';
+
+      pant('resultado');
+      raiz.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+      canvas = await dibujarTarjeta({ perfil, encabezado, pregunta: quiz.compartirPregunta, dominio: location.host || 'alejandria', extra: compatTxt || extraTxt });
+      const prev = raiz.querySelector<HTMLCanvasElement>('.q-tarjeta-prev canvas')!;
+      prev.width = canvas.width; prev.height = canvas.height;
+      prev.getContext('2d')!.drawImage(canvas, 0, 0);
+
+      compartirBtn.onclick = async () => {
+        if (!canvas) return;
+        await compartirTarjeta(canvas, `alejandria-${perfil.slug}.png`, `Soy ${perfil.nombre} ✦ ${quiz.compartirPregunta}`, urlPerfil);
+      };
+      $('[data-descargar]').onclick = () => canvas?.toBlob((b) => b && descargar(b, `alejandria-${perfil.slug}.png`), 'image/png');
+    }
+  }
+</script>
+
+<style>
+  .quiz { scroll-margin-top: 90px; }
+  .q-pantalla { animation: aparece .4s ease; }
+  @keyframes aparece { from { opacity: 0; transform: translateY(10px); } }
+  .q-portada { text-align: center; max-width: 720px; margin-inline: auto; padding: 2rem 0; }
+  .q-portada .lead { margin-inline: auto; }
+  .q-reto { background: var(--tinta); color: var(--pergamino); padding: .9rem 1.2rem; border-radius: var(--r); }
+  .q-aviso { font-size: .85rem; color: var(--tinta-suave); border-top: 1px solid rgba(30,42,68,.12); padding-top: 1rem; margin-top: 1.5rem; }
+  .q-modos { display: grid; gap: 1rem; margin-top: 1.5rem; }
+  @media (min-width: 640px) { .q-modos { grid-template-columns: 1fr 1fr; } }
+  .q-modo { display: flex; flex-direction: column; gap: .3rem; align-items: center; padding: 1.6rem 1.2rem; border-radius: var(--r-lg); border: 1.5px solid rgba(30,42,68,.15); background: var(--papel); transition: transform .2s, border-color .2s; }
+  .q-modo:hover { transform: translateY(-3px); border-color: var(--terracota); }
+  .q-modo span { font-size: 2rem; }
+  .q-modo strong { font-family: var(--f-titulo); font-size: 1.3rem; font-weight: 500; }
+  .q-modo small { color: var(--tinta-suave); }
+
+  [data-paso='preguntas'] { max-width: 720px; margin-inline: auto; padding: 1rem 0 2rem; }
+  .q-progreso { height: 4px; background: var(--pergamino-2); border-radius: 4px; overflow: hidden; margin-bottom: 1.5rem; }
+  .q-progreso span { display: block; height: 100%; background: linear-gradient(90deg, var(--oro), var(--terracota)); transition: width .4s ease; }
+  .q-contador { color: var(--terracota); }
+  .q-pregunta { font-size: clamp(1.6rem, 4.5vw, 2.4rem); margin: .4rem 0 1.5rem; outline: none; }
+  .q-opciones { display: grid; gap: .7rem; }
+  @media (min-width: 640px) { .q-opciones { grid-template-columns: 1fr 1fr; } }
+  .q-op { display: flex; align-items: center; gap: .9rem; text-align: left; min-height: 64px; padding: .9rem 1.1rem; border-radius: var(--r); border: 1.5px solid rgba(30,42,68,.14); background: var(--papel); font-size: 1.02rem; font-weight: 500; transition: border-color .15s, transform .15s, background .15s; }
+  .q-op:hover { border-color: var(--tinta); transform: translateY(-1px); }
+  .q-op.elegida { background: var(--tinta); color: var(--pergamino); border-color: var(--tinta); }
+  .q-letra { flex: none; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; font-family: var(--f-mono); font-size: .8rem; border: 1px solid currentColor; opacity: .7; }
+  .q-atras { margin-top: 1.5rem; background: none; border: 0; color: var(--tinta-suave); font-weight: 600; padding: .5rem 0; }
+
+  .q-res-grid { display: grid; gap: 2.5rem; align-items: start; padding: 1rem 0 2rem; }
+  @media (min-width: 900px) { .q-res-grid { grid-template-columns: 380px 1fr; } }
+  .q-tarjeta-prev canvas { width: 100%; max-width: 380px; margin-inline: auto; display: block; height: auto; border-radius: 22px; box-shadow: var(--sombra-alta); aspect-ratio: 9 / 16; background: var(--tinta); }
+  .q-res-texto h2 { font-size: clamp(2rem, 5vw, 3.2rem); color: var(--pc, var(--tinta)); }
+  .q-res-etiqueta { font-family: var(--f-titulo); font-style: italic; font-size: 1.3rem; color: var(--terracota); margin-top: -.3rem; }
+  .q-compat { background: var(--tinta); color: var(--pergamino); padding: .9rem 1.2rem; border-radius: var(--r); }
+  .q-recomienda { background: var(--papel); border-left: 4px solid var(--pc, var(--oro)); padding: 1rem 1.2rem; border-radius: 0 var(--r) var(--r) 0; margin: 1.2rem 0; }
+  .q-recomienda .mono { color: var(--tinta-suave); font-size: .7rem; }
+  .q-recomienda p { margin: .3rem 0 0; }
+  .q-acciones { display: grid; gap: .6rem; }
+  @media (min-width: 560px) { .q-acciones { grid-template-columns: 1fr 1fr; } }
+  .q-tip { font-size: .85rem; color: var(--tinta-suave); margin-top: .8rem; }
+  .q-productos { padding-top: 2rem; border-top: 1px solid rgba(30,42,68,.12); }
+</style>

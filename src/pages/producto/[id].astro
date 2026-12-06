@@ -1,0 +1,89 @@
+---
+import Base from '../../layouts/Base.astro';
+import Ficha from '../../components/Ficha.astro';
+import { PRODUCTOS, MARCAS, CATEGORIAS, FAMILIAS, ahorro, ahorroPct, numFicha, type Producto } from '../../data/catalogo';
+import { NEGOCIO, PROMOS, CICLO } from '../../data/config';
+import { botellaSVG } from '../../lib/botella';
+import { cop, url } from '../../lib/format';
+
+export function getStaticPaths() {
+  return PRODUCTOS.map((p) => ({ params: { id: p.id }, props: { p } }));
+}
+const { p } = Astro.props as { p: Producto };
+const marca = MARCAS[p.brand];
+const relacionados = PRODUCTOS.filter((x) => x.id !== p.id && (p.family ? x.family === p.family : x.category === p.category)).slice(0, 4);
+const ld = {
+  '@context': 'https://schema.org', '@type': 'Product', name: p.name, description: p.desc,
+  brand: { '@type': 'Brand', name: marca.nombre }, category: CATEGORIAS[p.category], sku: p.id,
+  offers: { '@type': 'Offer', priceCurrency: 'COP', price: p.price, availability: 'https://schema.org/InStock', url: new URL(url(`producto/${p.id}`), Astro.site).toString(), seller: { '@type': 'Organization', name: NEGOCIO.nombre } },
+};
+const waTexto = `¡Hola Alejandría! Tengo una pregunta sobre ${p.name} (${marca.nombre}) 📚`;
+---
+<Base title={`${p.name} ${marca.nombre} ${p.size}: precio y pedido en Bogotá | Alejandría`} description={`${p.name} de ${marca.nombre} a ${cop(p.price)} (catálogo ${cop(p.priceList)}). ${p.desc} Pide por WhatsApp, envío gratis desde ${cop(PROMOS.envioGratisDesde)}.`} jsonld={ld}>
+  <div class="envoltura migas"><a href={url()}>Inicio</a> / <a href={url(p.brand)}>{marca.nombre}</a> / {p.name}</div>
+  <section class="seccion" style="padding-top:1.5rem">
+    <div class="envoltura pdp">
+      <div class="pdp-img" style={`--c:${p.color}`}>
+        <span class="mono pdp-num">{numFicha(p)} · {CICLO.nombre}</span>
+        <Fragment set:html={botellaSVG(p)} />
+        {ahorroPct(p) > 0 && <span class="sello-ahorro" style="font-size:.9rem;padding:.4rem .8rem">−{ahorroPct(p)}%</span>}
+      </div>
+      <div class="pdp-info">
+        <a class="ficha-marca" href={url(p.brand)} style="text-decoration:none">{marca.nombre} · {p.line}</a>
+        <h1>{p.name}</h1>
+        <p class="lead" style="font-size:1.1rem">{p.desc}</p>
+        <dl class="datos">
+          <div><dt>Contenido</dt><dd>{p.size}</dd></div>
+          <div><dt>Categoría</dt><dd>{CATEGORIAS[p.category]}</dd></div>
+          {p.family && <div><dt>Familia olfativa</dt><dd>{FAMILIAS[p.family]}</dd></div>}
+          <div><dt>Para</dt><dd>{{ ella: 'Ella', el: 'Él', unisex: 'Todos' }[p.gender]}</dd></div>
+        </dl>
+        <div class="pdp-precio">
+          <div><span class="mono">Precio catálogo</span><s>{cop(p.priceList)}</s></div>
+          <div><span class="mono">Precio Alejandría</span><strong>{cop(p.price)}</strong></div>
+          <div class="ahorra">Ahorras {cop(ahorro(p))}</div>
+        </div>
+        <div class="pdp-cta">
+          <button class="btn btn-primario btn-bloque" type="button" data-agregar={p.id}>Agregar a mi pedido</button>
+          <a class="btn btn-linea btn-bloque" href={`https://wa.me/${NEGOCIO.whatsapp}?text=${encodeURIComponent(waTexto)}`} target="_blank" rel="noopener">Preguntar por WhatsApp</a>
+        </div>
+        <p class="garantias">✓ Original y sellado · ✓ Pago contraentrega o Nequi · ✓ Envío gratis desde {cop(PROMOS.envioGratisDesde)}</p>
+        {p.category === 'perfumeria' && <p style="font-size:.95rem">¿Dudas si es tu aroma? <a href={url('test-de-perfume')}>Haz el test «¿Qué manuscrito eres?»</a></p>}
+      </div>
+    </div>
+  </section>
+  {relacionados.length > 0 && (
+    <section class="seccion" style="padding-top:0">
+      <div class="envoltura">
+        <p class="antetitulo">En el mismo estante</p>
+        <h2>Si te gusta {p.name}, mira también</h2>
+        <div class="rejilla">{relacionados.map((r) => <Ficha p={r} />)}</div>
+      </div>
+    </section>
+  )}
+  <div class="cta-fija"><button class="btn btn-primario btn-bloque" type="button" data-agregar={p.id}>Agregar · {cop(p.price)}</button></div>
+</Base>
+
+<style>
+  .pdp { display: grid; gap: 2.5rem; }
+  @media (min-width: 900px) { .pdp { grid-template-columns: 1fr 1fr; align-items: start; } }
+  .pdp-img { position: relative; aspect-ratio: 1; border-radius: var(--r-lg); display: grid; place-items: center; background: radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--c) 25%, #fff), color-mix(in srgb, var(--c) 12%, var(--pergamino)) 70%); box-shadow: var(--sombra); }
+  @media (min-width: 900px) { .pdp-img { position: sticky; top: 90px; } }
+  .pdp-img :global(svg) { width: 52%; filter: drop-shadow(0 22px 22px rgba(0,0,0,.2)); }
+  .pdp-num { position: absolute; top: 1rem; left: 1.2rem; color: var(--tinta-suave); }
+  .pdp-img .sello-ahorro { top: 1rem; right: 1rem; }
+  .pdp-info h1 { font-size: clamp(2rem, 4.5vw, 3rem); margin-top: .3rem; }
+  .datos { display: grid; grid-template-columns: repeat(2, 1fr); gap: .8rem; margin: 1.5rem 0; }
+  .datos div { border-top: 1px solid rgba(30,42,68,.15); padding-top: .5rem; }
+  .datos dt { font-family: var(--f-mono); font-size: .7rem; text-transform: uppercase; letter-spacing: .1em; color: var(--tinta-suave); }
+  .datos dd { margin: 0; font-weight: 600; }
+  .pdp-precio { display: flex; flex-wrap: wrap; gap: 1.5rem; align-items: flex-end; padding: 1.2rem; background: var(--papel); border-radius: var(--r); border: 1px dashed rgba(30,42,68,.25); }
+  .pdp-precio div { display: flex; flex-direction: column; }
+  .pdp-precio s { color: var(--tinta-suave); font-size: 1.1rem; }
+  .pdp-precio strong { font-family: var(--f-titulo); font-size: 2.2rem; font-weight: 600; line-height: 1; color: var(--terracota); }
+  .ahorra { background: #eef1e8; color: #4a5a3c; font-weight: 700; padding: .4rem .8rem; border-radius: 999px; font-size: .9rem; }
+  .pdp-cta { display: grid; gap: .7rem; margin: 1.5rem 0 1rem; }
+  .garantias { font-size: .88rem; color: var(--tinta-2); }
+  .cta-fija { position: fixed; left: 0; right: 0; bottom: var(--barra-inf); padding: .6rem 1rem; background: rgba(245,238,226,.95); backdrop-filter: blur(8px); border-top: 1px solid rgba(30,42,68,.1); z-index: 44; }
+  @media (min-width: 960px) { .cta-fija { display: none; } }
+</style>

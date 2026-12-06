@@ -1,0 +1,225 @@
+---
+import '../styles/global.css';
+import { NEGOCIO, PROMOS, CICLO } from '../data/config';
+import { cop, url } from '../lib/format';
+
+interface Props {
+  title: string;
+  description: string;
+  imagen?: string;
+  jsonld?: object | object[];
+  noindex?: boolean;
+}
+const { title, description, imagen, jsonld, noindex } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const og = new URL(imagen || url('og/alejandria.png'), Astro.site);
+const ruta = Astro.url.pathname;
+const activo = (r: string) => (ruta.startsWith(url(r)) ? 'page' : undefined);
+
+const negocioLD = {
+  '@context': 'https://schema.org',
+  '@type': 'Store',
+  name: NEGOCIO.nombre,
+  description: 'Consultora independiente de productos Natura, Avon y Yanbal con pedidos por WhatsApp y entrega en Bogotá.',
+  url: Astro.site?.toString(),
+  telephone: NEGOCIO.whatsappVisible,
+  areaServed: [{ '@type': 'City', name: 'Bogotá' }, { '@type': 'Country', name: 'Colombia' }],
+  currenciesAccepted: 'COP',
+  paymentAccepted: 'Efectivo, Nequi, Daviplata, Transferencia',
+};
+const lds = [negocioLD, ...(Array.isArray(jsonld) ? jsonld : jsonld ? [jsonld] : [])];
+---
+<!doctype html>
+<html lang="es-CO" data-base={url()}>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>{title}</title>
+  <meta name="description" content={description} />
+  <link rel="canonical" href={canonical} />
+  {noindex && <meta name="robots" content="noindex" />}
+  <meta name="theme-color" content="#1e2a44" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="es_CO" />
+  <meta property="og:site_name" content={NEGOCIO.nombre} />
+  <meta property="og:title" content={title} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={canonical} />
+  <meta property="og:image" content={og} />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" href={url('favicon.svg')} type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  {lds.map((ld) => <script type="application/ld+json" set:html={JSON.stringify(ld)} />)}
+</head>
+<body>
+  <a class="sr" href="#principal">Saltar al contenido</a>
+  <div class="aviso-sup" role="note">
+    <div class="carrusel">
+      <span>✦ <strong>Envío gratis</strong> en pedidos desde {cop(PROMOS.envioGratisDesde)}</span>
+      <span>✦ <strong>{PROMOS.descuentoPct}% de descuento</strong> en {PROMOS.descuentoZona} desde {cop(PROMOS.descuentoDesde)}</span>
+      <span>✦ Catálogo vigente: <strong>{CICLO.nombre}</strong></span>
+    </div>
+  </div>
+
+  <header class="cabecera">
+    <div class="envoltura">
+      <a class="logo" href={url()} aria-label={`${NEGOCIO.nombre}, inicio`}>
+        <span class="logo-sello" aria-hidden="true">A</span>
+        <span class="logo-texto">{NEGOCIO.nombre}<small>Belleza por catálogo</small></span>
+      </a>
+      <nav class="nav" aria-label="Principal">
+        <a href={url('catalogo')} aria-current={activo('catalogo')}>Catálogo</a>
+        <a href={url('natura')} aria-current={activo('natura')}>Natura</a>
+        <a href={url('avon')} aria-current={activo('avon')}>Avon</a>
+        <a href={url('yanbal')} aria-current={activo('yanbal')}>Yanbal</a>
+        <a href={url('descubre')} aria-current={activo('descubre')}>Descubre</a>
+        <a href={url('regalos-menos-de-100000')} aria-current={activo('regalos')}>Regalos</a>
+      </nav>
+      <div class="cab-acciones">
+        <a class="icono-btn" href={url('catalogo#buscar')} aria-label="Buscar">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        </a>
+        <button class="icono-btn" type="button" data-abrir-carrito aria-label="Abrir mi pedido">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5v14Z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/><path d="M9 7h7M9 11h5"/></svg>
+          <span class="contador" data-contador data-n="0">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="principal">
+    <slot />
+  </main>
+
+  <footer class="pie">
+    <div class="envoltura">
+      <div class="pie-grid">
+        <div>
+          <a class="logo" href={url()} style="color:#fff">
+            <span class="logo-sello" aria-hidden="true">A</span>
+            <span class="logo-texto">{NEGOCIO.nombre}<small style="color:#a3a9b8">Belleza por catálogo</small></span>
+          </a>
+          <p style="margin-top:1rem;max-width:36ch">La biblioteca de la belleza por catálogo. Natura, Avon y Yanbal con asesoría real, mejor precio y entrega a domicilio.</p>
+          <a class="btn btn-wa btn-peq" href={`https://wa.me/${NEGOCIO.whatsapp}`} target="_blank" rel="noopener">WhatsApp {NEGOCIO.whatsappVisible}</a>
+        </div>
+        <div>
+          <h4>Catálogo</h4>
+          <ul>
+            <li><a href={url('natura')}>Natura</a></li>
+            <li><a href={url('avon')}>Avon</a></li>
+            <li><a href={url('yanbal')}>Yanbal</a></li>
+            <li><a href={url('perfumes-mujer')}>Perfumes para mujer</a></li>
+            <li><a href={url('perfumes-hombre')}>Perfumes para hombre</a></li>
+            <li><a href={url('cuidado-facial')}>Cuidado facial</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Descubre</h4>
+          <ul>
+            <li><a href={url('test-de-perfume')}>¿Qué manuscrito eres?</a></li>
+            <li><a href={url('buscador-de-regalos')}>Oráculo del Regalo</a></li>
+            <li><a href={url('test-tipo-de-piel')}>Tu Ritual de Cuidado</a></li>
+            <li><a href={url('tu-aroma-segun-tu-signo')}>Tu aroma según tu signo</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Ayuda</h4>
+          <ul>
+            <li><a href={url('como-comprar')}>Cómo comprar</a></li>
+            <li><a href={url('domicilios-bogota')}>Domicilios y envíos</a></li>
+            <li><a href={url('productos-originales')}>¿Es original?</a></li>
+            <li><a href={url('preguntas-frecuentes')}>Preguntas frecuentes</a></li>
+            <li><a href={url('quien-soy')}>Quién soy</a></li>
+            <li><a href={url('terminos')}>Términos y datos personales</a></li>
+          </ul>
+        </div>
+      </div>
+      <p class="legal">
+        {NEGOCIO.nombre} es una consultora independiente. No es tienda oficial ni está afiliada a Natura, Avon o Yanbal;
+        las marcas pertenecen a sus titulares y se mencionan solo para identificar los productos. Precios en pesos colombianos,
+        válidos para {CICLO.nombre} o hasta agotar existencias. © {new Date().getFullYear()} {NEGOCIO.nombre}.
+      </p>
+    </div>
+  </footer>
+
+  <nav class="barra-movil" aria-label="Accesos rápidos">
+    <a href={url()}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 10.5 12 3l9 7.5V21H3z"/><path d="M9 21v-6h6v6"/></svg>Inicio</a>
+    <a href={url('catalogo')}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h6v16H4zM14 4h6v16h-6z"/></svg>Catálogo</a>
+    <a href={url('descubre')}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z"/></svg>Descubre</a>
+    <button type="button" data-abrir-carrito><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5v14Z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>Mi pedido<span class="contador" data-contador data-n="0">0</span></button>
+    <a class="wa" href={`https://wa.me/${NEGOCIO.whatsapp}?text=${encodeURIComponent('¡Hola Alejandría! Quiero asesoría 📚')}`} target="_blank" rel="noopener"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .1-1.3c0-.1-.2-.2-.4-.3Z"/></svg>WhatsApp</a>
+  </nav>
+
+  <!-- Cajón del pedido -->
+  <div class="cajon-fondo" data-cerrar-carrito></div>
+  <aside id="cajon" class="cajon" role="dialog" aria-modal="true" aria-labelledby="cajon-titulo">
+    <div class="cajon-cab">
+      <h2 id="cajon-titulo">Mi pedido</h2>
+      <button class="icono-btn" type="button" data-cerrar-carrito aria-label="Cerrar">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+    <div class="cajon-cuerpo">
+      <div id="cajon-cuerpo"></div>
+      <div id="cajon-pie" hidden>
+        <form id="form-pedido" novalidate={false}>
+          <p class="antetitulo" style="margin:1.5rem 0 0">Datos de entrega</p>
+          <label class="etiqueta" for="f-nombre">Tu nombre</label>
+          <input class="campo" id="f-nombre" name="nombre" autocomplete="name" required placeholder="Ej: Laura Gómez" />
+          <label class="etiqueta" for="f-ciudad">¿Dónde lo recibes?</label>
+          <select class="campo" id="f-ciudad" name="ciudad" required>
+            <option value="Bogotá">Bogotá</option>
+            <option value="Soacha">Soacha</option>
+            <option value="Chía">Chía</option>
+            <option value="Mosquera">Mosquera</option>
+            <option value="Otra">Otra ciudad de Colombia</option>
+          </select>
+          <div data-otra-ciudad hidden>
+            <label class="etiqueta" for="f-otra">¿Cuál ciudad?</label>
+            <input class="campo" id="f-otra" name="otraCiudad" placeholder="Ej: Medellín" />
+          </div>
+          <label class="etiqueta" for="f-barrio">Barrio <span style="font-weight:400;color:var(--tinta-suave)">(la dirección la acordamos por chat)</span></label>
+          <input class="campo" id="f-barrio" name="barrio" autocomplete="address-level3" placeholder="Ej: Cedritos" />
+          <label class="etiqueta" for="f-pago">¿Cómo prefieres pagar?</label>
+          <select class="campo" id="f-pago" name="pago">
+            <option>Nequi</option>
+            <option>Daviplata</option>
+            <option>Transferencia / Bre-B</option>
+            <option>Efectivo contraentrega</option>
+          </select>
+          <label class="etiqueta" style="display:flex;gap:.6rem;align-items:center;font-weight:500">
+            <input type="checkbox" name="regalo" value="sí" style="width:20px;height:20px" /> Es para regalo 🎁 (sin precio, envuelto)
+          </label>
+          <label class="etiqueta" for="f-nota">Nota <span style="font-weight:400;color:var(--tinta-suave)">(opcional)</span></label>
+          <input class="campo" id="f-nota" name="nota" placeholder="Ej: lo necesito antes del viernes" />
+        </form>
+        <div id="copia-pedido" hidden style="margin-top:1rem">
+          <p style="font-size:.9rem">¿No se abrió WhatsApp? Copia tu pedido y envíalo a <strong>{NEGOCIO.whatsappVisible}</strong>:</p>
+          <textarea class="campo" rows="6" readonly></textarea>
+        </div>
+      </div>
+    </div>
+    <div class="cajon-pie" id="cajon-acciones">
+      <div class="totales" id="totales"></div>
+      <button class="btn btn-wa btn-bloque" type="submit" form="form-pedido">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Z"/></svg>
+        Enviar pedido por WhatsApp
+      </button>
+      <p style="font-size:.78rem;color:var(--tinta-suave);text-align:center;margin:.6rem 0 0">Confirmo disponibilidad y fecha de entrega por chat. No pagas nada aún.</p>
+    </div>
+  </aside>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"><span></span><button type="button" data-abrir-carrito>Ver pedido</button></div>
+
+  <script>
+    import { iniciarCarrito } from '../lib/carrito-cliente';
+    iniciarCarrito();
+    const io = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && (e.target.classList.add('visto'), io.unobserve(e.target))), { rootMargin: '0px 0px -10% 0px' });
+    document.querySelectorAll('.revelar').forEach((el) => io.observe(el));
+  </script>
+</body>
+</html>

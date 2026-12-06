@@ -1,0 +1,17 @@
+---
+import Base from './Base.astro';
+import { url } from '../lib/format';
+interface Props { title: string; description: string; h1: string; antetitulo: string; jsonld?: object }
+const { title, description, h1, antetitulo, jsonld } = Astro.props;
+---
+<Base title={title} description={description} jsonld={jsonld}>
+  <div class="envoltura migas"><a href={url()}>Inicio</a> / {h1}</div>
+  <article class="seccion" style="padding-top:1.5rem">
+    <div class="envoltura prosa">
+      <p class="antetitulo">{antetitulo}</p>
+      <h1 style="font-size:clamp(2rem,5vw,3.2rem)">{h1}</h1>
+      <slot />
+    </div>
+  </article>
+  <slot name="despues" />
+</Base>

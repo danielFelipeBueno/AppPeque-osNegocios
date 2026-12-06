@@ -1,0 +1,30 @@
+---
+import Base from '../layouts/Base.astro';
+import Quiz from './Quiz.astro';
+import { QUIZZES } from '../data/quizzes';
+import { url } from '../lib/format';
+interface Props { id: keyof typeof QUIZZES; title: string; description: string }
+const { id, title, description } = Astro.props;
+const quiz = QUIZZES[id];
+const otros = Object.values(QUIZZES).filter((q) => q.id !== id);
+---
+<Base title={title} description={description} imagen={url(`og/${id}.png`)}>
+  <div class="envoltura migas"><a href={url()}>Inicio</a> / <a href={url('descubre')}>Descubre</a> / {quiz.titulo}</div>
+  <div class="envoltura"><Quiz quiz={quiz} /></div>
+  <section class="seccion" style="padding-top:2rem">
+    <div class="envoltura">
+      <p class="antetitulo">Sigue explorando</p>
+      <div class="otros">
+        {otros.map((q) => (<a class="tarjeta" href={url(q.ruta)}><span class="mono" style="color:var(--terracota)">{q.subtitulo}</span><strong>{q.titulo}</strong></a>))}
+        <a class="tarjeta" href={url('tu-aroma-segun-tu-signo')}><span class="mono" style="color:var(--terracota)">Astrología olfativa</span><strong>Tu aroma según tu signo</strong></a>
+      </div>
+    </div>
+  </section>
+</Base>
+<style>
+  .otros { display: grid; gap: 1rem; }
+  @media (min-width: 760px) { .otros { grid-template-columns: repeat(3, 1fr); } }
+  .otros a { text-decoration: none; display: flex; flex-direction: column; gap: .4rem; transition: transform .2s; }
+  .otros a:hover { transform: translateY(-3px); }
+  .otros strong { font-family: var(--f-titulo); font-size: 1.4rem; font-weight: 500; }
+</style>

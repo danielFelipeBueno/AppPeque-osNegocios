@@ -1,0 +1,134 @@
+---
+import Base from '../layouts/Base.astro';
+import Ficha from '../components/Ficha.astro';
+import { PRODUCTOS, MARCAS, CATEGORIAS, FAMILIAS } from '../data/catalogo';
+import { CICLO, PROMOS } from '../data/config';
+import { cop } from '../lib/format';
+---
+<Base title={`Catálogo Natura, Avon y Yanbal ${CICLO.nombre} | Alejandría`} description={`Busca y filtra todo el catálogo de Natura, Avon y Yanbal con precio por debajo del oficial. Envío gratis desde ${cop(PROMOS.envioGratisDesde)}.`}>
+  <section class="seccion" style="padding-top:2rem">
+    <div class="envoltura">
+      <p class="antetitulo">El catálogo · {CICLO.nombre}</p>
+      <h1 style="font-size:clamp(2rem,5vw,3.2rem)">Todo el archivo, <em class="ital">en un solo lugar</em></h1>
+
+      <div class="filtros tarjeta">
+        <label class="sr" for="buscar">Buscar productos</label>
+        <div class="buscador">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input id="buscar" type="search" class="campo" placeholder="Busca: kaiak, ohm, crema, labial…" autocomplete="off" />
+        </div>
+        <div class="grupo"><span class="mono">Marca</span>
+          <div class="chips" data-grupo="brand">
+            <button class="chip" aria-pressed="true" data-v="">Todas</button>
+            {Object.entries(MARCAS).map(([k, m]) => <button class="chip" aria-pressed="false" data-v={k}>{m.nombre}</button>)}
+          </div>
+        </div>
+        <div class="grupo"><span class="mono">Categoría</span>
+          <div class="chips" data-grupo="cat">
+            <button class="chip" aria-pressed="true" data-v="">Todo</button>
+            {Object.entries(CATEGORIAS).map(([k, n]) => <button class="chip" aria-pressed="false" data-v={k}>{n}</button>)}
+          </div>
+        </div>
+        <details class="mas-filtros">
+          <summary>Más filtros: familia olfativa, para quién, precio y orden</summary>
+          <div class="grupo"><span class="mono">Familia olfativa</span>
+            <div class="chips" data-grupo="fam">
+              <button class="chip" aria-pressed="true" data-v="">Todas</button>
+              {Object.entries(FAMILIAS).map(([k, n]) => <button class="chip" aria-pressed="false" data-v={k}>{n}</button>)}
+            </div>
+          </div>
+          <div class="grupo"><span class="mono">Para</span>
+            <div class="chips" data-grupo="gen">
+              <button class="chip" aria-pressed="true" data-v="">Todos</button>
+              <button class="chip" aria-pressed="false" data-v="ella">Ella</button>
+              <button class="chip" aria-pressed="false" data-v="el">Él</button>
+              <button class="chip" aria-pressed="false" data-v="unisex">Unisex</button>
+            </div>
+          </div>
+          <div class="grupo fila">
+            <label><span class="mono">Precio máximo</span>
+              <select id="precio" class="campo"><option value="">Cualquiera</option><option value="50000">Hasta $50.000</option><option value="100000">Hasta $100.000</option><option value="200000">Hasta $200.000</option></select>
+            </label>
+            <label><span class="mono">Ordenar</span>
+              <select id="orden" class="campo"><option value="">Más pedidos</option><option value="asc">Menor precio</option><option value="desc">Mayor precio</option><option value="ahorro">Mayor ahorro</option></select>
+            </label>
+          </div>
+        </details>
+      </div>
+
+      <p class="resultado mono" aria-live="polite"><span id="n">{PRODUCTOS.length}</span> fichas encontradas</p>
+      <div class="rejilla" id="rejilla">
+        {[...PRODUCTOS].sort((a, b) => Number(!!b.bestseller) - Number(!!a.bestseller)).map((p) => <Ficha p={p} />)}
+      </div>
+      <div id="sin" class="vacio" hidden>
+        <p style="font-family:var(--f-titulo);font-size:1.3rem;color:var(--tinta)">Esa ficha no está en el archivo… todavía</p>
+        <p>Escríbenos por WhatsApp: si está en el catálogo de la marca, te lo conseguimos.</p>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  const estado: Record<string, string> = { brand: '', cat: '', fam: '', gen: '' };
+  const q = new URLSearchParams(location.search);
+  for (const k of Object.keys(estado)) if (q.get(k)) estado[k] = q.get(k)!;
+  const buscar = document.getElementById('buscar') as HTMLInputElement;
+  const precio = document.getElementById('precio') as HTMLSelectElement;
+  const orden = document.getElementById('orden') as HTMLSelectElement;
+  const rejilla = document.getElementById('rejilla')!;
+  const fichas = [...rejilla.querySelectorAll<HTMLElement>('.ficha')];
+  const original = [...fichas];
+  if (q.get('q')) buscar.value = q.get('q')!;
+  if (location.hash === '#buscar') setTimeout(() => buscar.focus(), 100);
+
+  const norm = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
+    .replace(/yambal|jambal/g, 'yanbal').replace(/kayak/g, 'kaiak');
+
+  function aplicar() {
+    document.querySelectorAll<HTMLElement>('[data-grupo]').forEach((g) =>
+      g.querySelectorAll<HTMLElement>('.chip').forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.v === estado[g.dataset.grupo!]))));
+    const t = norm(buscar.value.trim());
+    const max = Number(precio.value) || Infinity;
+    let n = 0;
+    for (const f of fichas) {
+      const d = f.dataset;
+      const ok = (!estado.brand || d.brand === estado.brand) && (!estado.cat || d.cat === estado.cat) &&
+        (!estado.fam || d.fam === estado.fam) && (!estado.gen || d.gen === estado.gen || (estado.gen !== 'unisex' && d.gen === 'unisex')) &&
+        Number(d.precio) <= max && (!t || t.split(/\s+/).every((w) => norm(d.texto!).includes(w)));
+      f.hidden = !ok; if (ok) n++;
+    }
+    const ord = orden.value;
+    const lista = ord ? [...fichas].sort((a, b) => {
+      const pa = Number(a.dataset.precio), pb = Number(b.dataset.precio);
+      if (ord === 'asc') return pa - pb;
+      if (ord === 'desc') return pb - pa;
+      const sa = a.querySelector('.sello-ahorro')?.textContent || '0', sb = b.querySelector('.sello-ahorro')?.textContent || '0';
+      return parseInt(sb.replace(/\D/g, '')) - parseInt(sa.replace(/\D/g, ''));
+    }) : original;
+    lista.forEach((f) => rejilla.appendChild(f));
+    document.getElementById('n')!.textContent = String(n);
+    document.getElementById('sin')!.hidden = n > 0;
+  }
+  document.querySelectorAll<HTMLElement>('[data-grupo]').forEach((g) => g.addEventListener('click', (e) => {
+    const c = (e.target as HTMLElement).closest<HTMLElement>('.chip'); if (!c) return;
+    estado[g.dataset.grupo!] = c.dataset.v!; aplicar();
+  }));
+  buscar.addEventListener('input', aplicar); precio.addEventListener('change', aplicar); orden.addEventListener('change', aplicar);
+  aplicar();
+</script>
+
+<style>
+  .filtros { display: grid; gap: 1rem; margin: 1.5rem 0; }
+  .buscador { position: relative; }
+  .buscador svg { position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); color: var(--tinta-suave); }
+  .buscador input { padding-left: 2.8rem; font-size: 1.05rem; }
+  .grupo { display: grid; gap: .45rem; }
+  .grupo .mono { color: var(--tinta-suave); font-size: .7rem; }
+  .grupo.fila { grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .grupo.fila label { display: grid; gap: .35rem; }
+  .mas-filtros summary { cursor: pointer; font-weight: 600; font-size: .92rem; color: var(--terracota); }
+  .mas-filtros[open] { display: grid; gap: 1rem; }
+  .mas-filtros[open] summary { margin-bottom: .2rem; }
+  .resultado { color: var(--tinta-suave); margin: 0 0 1rem; }
+  .ficha[hidden] { display: none; }
+</style>
