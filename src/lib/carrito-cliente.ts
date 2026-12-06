@@ -1,15 +1,14 @@
 // Carrito en el navegador: guarda en localStorage, pinta el cajón y arma el pedido de WhatsApp.
-import { PRODUCTOS, type Producto } from '../data/catalogo';
 import { NEGOCIO, PROMOS, CICLO } from '../data/config';
 import { calcularTotales } from './promos';
 import { cop } from './format';
 import { botellaSVG } from './botella';
+import { mapaProductos, type ProdCliente } from './datos-cliente';
 
-const CLAVE = 'alejandria:carrito';
+const CLAVE = 'alejandria:carrito:v2';
 const CLAVE_DATOS = 'alejandria:datos';
-type Carrito = Record<string, number>;
-
-const porId = new Map(PRODUCTOS.map((p) => [p.id, p]));
+type Linea = { q: number; p: ProdCliente };
+type Carrito = Record<string, Linea>;
 
 export const leer = (): Carrito => {
   try { return JSON.parse(localStorage.getItem(CLAVE) || '{}'); } catch { return {}; }
@@ -19,16 +18,25 @@ const guardar = (c: Carrito) => {
   document.dispatchEvent(new CustomEvent('carrito:cambio'));
 };
 
-export function agregar(id: string, n = 1) {
+export async function agregar(id: string, n = 1, variante?: string) {
   const c = leer();
-  c[id] = Math.max(0, (c[id] || 0) + n);
-  if (!c[id]) delete c[id];
+  if (variante) id = `${id}:${variante}`;
+  if (!c[id]) {
+    const [base, codigo] = id.split(':');
+    const orig = (await mapaProductos()).get(base);
+    if (!orig) return null;
+    const v = orig.variants?.find((x) => x.code === codigo);
+    const p = v ? { ...orig, id, code: v.code, name: `${orig.name} · ${v.label}`, variants: undefined } : orig;
+    c[id] = { q: 0, p };
+  }
+  c[id].q = Math.max(0, c[id].q + n);
+  const p = c[id].p;
+  if (!c[id].q) delete c[id];
   guardar(c);
+  return p;
 }
 
-const lineas = (c = leer()) =>
-  Object.entries(c).map(([id, q]) => ({ p: porId.get(id), q })).filter((l): l is { p: Producto; q: number } => !!l.p && l.q > 0);
-
+const lineas = (c = leer()) => Object.values(c).filter((l) => l && l.p && l.q > 0);
 const cuenta = () => lineas().reduce((s, l) => s + l.q, 0);
 const subtotal = (c = leer()) => lineas(c).reduce((s, l) => s + l.p.price * l.q, 0);
 const ahorroCatalogo = () => lineas().reduce((s, l) => s + (l.p.priceList - l.p.price) * l.q, 0);
@@ -49,7 +57,7 @@ export function mensajePedido(form: Record<string, string>) {
   const t = calcularTotales(subtotal(), enBogota);
   const ls = lineas();
   const ref = localStorage.getItem('alejandria:ref');
-  const filas = ls.map((l) => `• ${l.q}× ${l.p.name} ${l.p.size} (${cap(l.p.brand)}) — ${cop(l.p.price * l.q)}`);
+  const filas = ls.map((l) => `• ${l.q}× ${l.p.name}${l.p.size ? ' ' + l.p.size : ''} (${cap(l.p.brand)} cód. ${l.p.code}) — ${cop(l.p.price * l.q)}`);
   const partes = [
     `¡Hola ${NEGOCIO.nombre}! Quiero hacer este pedido 📚`,
     `*Pedido ${numeroPedido()} · ${CICLO.nombre}*`,
@@ -124,7 +132,7 @@ function pintarCajon() {
       <div class="linea-img" style="--c:${l.p.color}">${botellaSVG(l.p)}</div>
       <div>
         <div class="linea-nombre">${l.p.name}</div>
-        <div class="linea-sub">${cap(l.p.brand)} · ${l.p.size} · ${cop(l.p.price)}</div>
+        <div class="linea-sub">${cap(l.p.brand)} · cód. ${l.p.code}${l.p.size ? ' · ' + l.p.size : ''} · ${cop(l.p.price)}</div>
         <div class="cant" role="group" aria-label="Cantidad de ${l.p.name}">
           <button type="button" data-menos="${l.p.id}" aria-label="Quitar uno">−</button>
           <span>${l.q}</span>
@@ -183,9 +191,7 @@ export function iniciarCarrito() {
     const el = (e.target as HTMLElement).closest<HTMLElement>('[data-agregar],[data-mas],[data-menos],[data-abrir-carrito],[data-cerrar-carrito]');
     if (!el) return;
     if (el.dataset.agregar) {
-      agregar(el.dataset.agregar);
-      const p = porId.get(el.dataset.agregar);
-      toast(`${p?.name ?? 'Producto'} quedó en tu pedido`);
+      agregar(el.dataset.agregar, 1, el.dataset.variante || undefined).then((p) => toast(`${p?.name ?? 'Producto'} quedó en tu pedido`));
       el.classList.add('pulso');
       setTimeout(() => el.classList.remove('pulso'), 400);
     } else if (el.dataset.mas) agregar(el.dataset.mas, 1);

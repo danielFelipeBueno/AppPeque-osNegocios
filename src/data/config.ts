@@ -20,6 +20,19 @@ export const PROMOS = {
 
 export const CICLO = {
   // Actualiza cada ciclo/campaña de catálogo.
-  nombre: 'Ciclo 18 · 2026',
+  nombre: 'Ciclo 17 · 2026',
   cierre: '2026-12-21',
+};
+
+/** Precio Alejandría = precio del catálogo vigente − este % (redondeado a la centena). */
+export const PRECIOS = {
+  descuentoConsultora: 10,
+  redondeo: 100,
+};
+
+/** Catálogos de origen (enlaces de la consultora). */
+export const CATALOGOS = {
+  natura: { nombre: 'Natura · Ciclo 17B 2026', url: 'https://encurtador.naturaavon.com/l4AMR20' },
+  avon: { nombre: 'Avon · Ciclo 17-B 2026', url: 'https://short.natura.com/uLKCC3G' },
+  yanbal: { nombre: 'Yanbal · Campaña 13 2026', url: 'https://nuevasrevistas.com/co/catalogo-yanbal-campana-13/' },
 };

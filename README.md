@@ -30,23 +30,28 @@ pedido por WhatsApp y una sala de experiencias que se pueden compartir: tests de
 | WhatsApp, redes, nombre | `src/data/config.ts` → `NEGOCIO` |
 | Montos de envío gratis y descuento | `src/data/config.ts` → `PROMOS` |
 | Ciclo vigente y fecha de cierre | `src/data/config.ts` → `CICLO` |
-| Productos y precios | `src/data/products.json` |
+| Productos | `src/data/products.json` (generado por `scripts/importar-catalogo.py`) |
 | Preguntas y resultados de los tests | `src/data/quizzes.ts` |
 | Páginas de marca y categoría | `src/data/catalogo.ts` → `LANDINGS` |
 
-> ⚠️ Los productos de `products.json` son **de ejemplo**, con precios de muestra. Hay que reemplazarlos por el catálogo real.
+| Descuento de la consultora sobre el catálogo | `src/data/config.ts` → `PRECIOS` (10 % por defecto) |
 
-Cada producto en `products.json` lleva estos campos:
+### Catálogo real (Natura y Avon Ciclo 17B 2026, Yanbal Campaña 13 2026)
 
-```json
-{"id":"yan-ohm","brand":"yanbal","name":"Ohm","line":"Ohm","category":"perfumeria",
- "family":"amaderado","gender":"el","size":"90 ml","priceList":189900,"price":164900,
- "color":"#203a4c","bestseller":true,"occasions":["diario","regalo"],"desc":"…"}
+`products.json` tiene **1367 productos reales** (Natura 620, Avon 509, Yanbal 238), sacados de los PDF/páginas oficiales del ciclo. 155 fichas agrupan tonos, letras u opciones como variantes y 89 son kits.
+
+Cada producto guarda `priceRegular` (precio tachado del catálogo) y `priceCatalog` (precio del ciclo). **El precio Alejandría se calcula solo**: precio del ciclo − `PRECIOS.descuentoConsultora` %, redondeado a `PRECIOS.redondeo`. Cambiar ese número cambia toda la tienda.
+
+Para cargar un ciclo nuevo:
+
+```bash
+# 1. Extraer los productos a JSON (uno o varios archivos con el mismo formato que products.json)
+python3 scripts/importar-catalogo.py carpeta/con/jsons      # limpia, quita duplicados, agrupa variantes y elige favoritos
+# 2. Miniaturas de cada página del catálogo (sección "Así aparece en el catálogo")
+python3 scripts/miniaturas.py --natura natura.pdf --avon avon.pdf --yanbal carpeta_paginas_yanbal
 ```
 
-- `category`: `perfumeria`, `rostro`, `cuerpo`, `maquillaje`, `cabello` o `ninos`.
-- `family`: `floral`, `ambar`, `amaderado`, `citrico`, `fresco`, `gourmand`, `chipre` o `null`.
-- `gender`: `ella`, `el` o `unisex`.
+Campos: `id`, `code`, `brand`, `name`, `line`, `type`, `category` (`perfumeria`, `rostro`, `cuerpo`, `maquillaje`, `cabello`, `ninos`, `hombre-cuidado`, `joyeria`, `hogar`, `accesorios`), `family`, `gender`, `size`, `priceRegular`, `priceCatalog`, `promo`, `isKit`, `includes`, `page`, `variants`…
 
 ## Desarrollo
 

@@ -315,3 +315,5 @@ details.faq p { margin: .8rem 0 0; color: var(--tinta-2); }
 .cajon-abierto .toast { display: none; }
 .pulso { animation: pulso .4s ease; }
 @keyframes pulso { 50% { transform: scale(1.05); } }
+.ficha-promo { position: absolute; left: .55rem; bottom: .55rem; background: var(--tinta); color: var(--oro-claro); border-radius: 6px; font-size: .68rem; font-weight: 700; padding: .2rem .45rem; max-width: calc(100% - 1.1rem); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ficha-nombre { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }

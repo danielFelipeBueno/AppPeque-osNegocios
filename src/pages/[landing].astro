@@ -11,6 +11,7 @@ export function getStaticPaths() {
 }
 const l = LANDINGS.find((x) => x.slug === Astro.props.slug)!;
 const prods = PRODUCTOS.filter(l.filtro);
+const orden = [...prods].sort((a, b) => Number(!!b.bestseller) - Number(!!a.bestseller) || Number(!!b.promo) - Number(!!a.promo) || (b.priceList - b.price) - (a.priceList - a.price));
 const esMarca = l.slug in MARCAS;
 const marca = esMarca ? MARCAS[l.slug as keyof typeof MARCAS] : null;
 const esPerfume = l.slug.startsWith('perfumes');
@@ -49,7 +50,8 @@ const migasLD = {
       )}
 
       <p class="mono" style="color:var(--tinta-suave);margin:2rem 0 1rem">{prods.length} fichas en este estante</p>
-      <div class="rejilla">{prods.map((p) => <Ficha p={p} />)}</div>
+      <div class="rejilla">{orden.slice(0, 48).map((p) => <Ficha p={p} />)}</div>
+      {prods.length > 48 && <div class="centro" style="margin-top:2rem"><a class="btn btn-primario" href={url(`catalogo?${l.consulta}`)}>Ver las {prods.length} fichas con filtros →</a></div>}
     </div>
   </section>
   {l.faqs && <Faq faqs={l.faqs} titulo={`Preguntas sobre ${l.h1.split(' ')[0]}`} />}

@@ -2,14 +2,14 @@
 import Base from '../layouts/Base.astro';
 import Ficha from '../components/Ficha.astro';
 import Faq from '../components/Faq.astro';
-import { PRODUCTOS, MARCAS, numFicha } from '../data/catalogo';
+import { PRODUCTOS, MARCAS, numFicha, destacado } from '../data/catalogo';
 import { NEGOCIO, PROMOS, CICLO } from '../data/config';
 import { botellaSVG } from '../lib/botella';
 import { cop, url } from '../lib/format';
 
-const favoritos = PRODUCTOS.filter((p) => p.bestseller).slice(0, 8);
-const hero = ['nat-kaiak-cl-m', 'yan-ccori', 'avn-faraway'].map((id) => PRODUCTOS.find((p) => p.id === id)!);
-const ejemplo = PRODUCTOS.find((p) => p.id === 'yan-ohm')!;
+const favoritos = [0, 1, 2, 3].flatMap((i) => ['natura', 'avon', 'yanbal'].map((m) => PRODUCTOS.filter((p) => p.brand === m && p.bestseller)[i])).filter(Boolean).slice(0, 8);
+const hero = ['natura', 'yanbal', 'avon'].map(destacado);
+const ejemplo = destacado('yanbal');
 
 const faqs = [
   { q: '¿Eres tienda oficial de Natura, Avon o Yanbal?', a: 'No. Soy consultora independiente de las tres marcas: compro con mi código de consultora y te entrego los productos originales, sellados y con su lote.' },
@@ -50,7 +50,7 @@ const faqs = [
           <svg class="constelacion" viewBox="0 0 300 200"><g fill="#c2a060"><circle cx="40" cy="40" r="2.5"/><circle cx="110" cy="22" r="1.8"/><circle cx="170" cy="60" r="2.2"/><circle cx="240" cy="30" r="1.5"/><circle cx="262" cy="90" r="2"/></g><path d="M40 40 110 22 170 60 240 30 262 90" fill="none" stroke="#c2a060" stroke-width=".7" stroke-dasharray="3 4"/></svg>
         </div>
         <div class="ficha-flotante">
-          <span class="mono">Ficha {numFicha(ejemplo)} · Yanbal</span>
+          <span class="mono">{numFicha(ejemplo)} · {MARCAS[ejemplo.brand].nombre}</span>
           <strong>{ejemplo.name}</strong>
           <span><s>{cop(ejemplo.priceList)}</s> <b>{cop(ejemplo.price)}</b></span>
         </div>

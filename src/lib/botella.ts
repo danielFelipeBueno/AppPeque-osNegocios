@@ -31,6 +31,21 @@ export function botellaSVG(p: ProdVisual): string {
       <rect x="40" y="52" width="40" height="10" fill="#c2a060"/><rect x="38" y="62" width="44" height="78" rx="6" fill="#1e2a44"/>
       <path d="M46 70 V132" stroke="#fff" stroke-opacity=".18" stroke-width="4" stroke-linecap="round"/>${etiqueta(92, 36)}`;
       break;
+    case 'joyeria':
+      cuerpo = `<ellipse cx="60" cy="78" rx="34" ry="34" fill="none" stroke="url(#${gid})" stroke-width="9"/>
+      <ellipse cx="60" cy="78" rx="34" ry="34" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="2" stroke-dasharray="20 60"/>
+      <path d="M60 28 L72 42 L60 56 L48 42 Z" fill="#fbf7f0" stroke="${osc}" stroke-width="2"/><path d="M48 42 H72 M60 28 L56 42 L60 56 L64 42 Z" stroke="${osc}" stroke-width="1" fill="none"/>`;
+      break;
+    case 'hogar':
+      cuerpo = `<path d="M60 18 Q66 30 60 38 Q54 30 60 18Z" fill="#f0b443"/><rect x="58.5" y="36" width="3" height="10" fill="#1e2a44"/>
+      <path d="M30 52 Q30 46 36 46 H84 Q90 46 90 52 V134 Q90 142 82 142 H38 Q30 142 30 134 Z" fill="url(#${gid})"/>
+      <path d="M38 54 V130" stroke="#fff" stroke-opacity=".3" stroke-width="5" stroke-linecap="round"/>${etiqueta(88)}`;
+      break;
+    case 'accesorios':
+      cuerpo = `<path d="M44 52 Q44 30 60 30 Q76 30 76 52" fill="none" stroke="#1e2a44" stroke-width="5"/>
+      <path d="M26 56 H94 L88 140 H32 Z" fill="url(#${gid})"/><path d="M34 62 V132" stroke="#fff" stroke-opacity=".3" stroke-width="5" stroke-linecap="round"/>${etiqueta(88)}`;
+      break;
+    case 'hombre-cuidado':
     case 'cabello':
       cuerpo = `<rect x="54" y="8" width="26" height="8" rx="3" fill="#1e2a44"/><rect x="56" y="14" width="8" height="18" fill="#1e2a44"/>
       <rect x="48" y="30" width="24" height="14" rx="3" fill="#c2a060"/>

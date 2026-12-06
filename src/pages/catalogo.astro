@@ -15,7 +15,7 @@ import { cop } from '../lib/format';
         <label class="sr" for="buscar">Buscar productos</label>
         <div class="buscador">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-          <input id="buscar" type="search" class="campo" placeholder="Busca: kaiak, ohm, crema, labial…" autocomplete="off" />
+          <input id="buscar" type="search" class="campo" placeholder="Busca: kaiak, ohm, crema, labial o un código…" autocomplete="off" />
         </div>
         <div class="grupo"><span class="mono">Marca</span>
           <div class="chips" data-grupo="brand">
@@ -58,8 +58,9 @@ import { cop } from '../lib/format';
 
       <p class="resultado mono" aria-live="polite"><span id="n">{PRODUCTOS.length}</span> fichas encontradas</p>
       <div class="rejilla" id="rejilla">
-        {[...PRODUCTOS].sort((a, b) => Number(!!b.bestseller) - Number(!!a.bestseller)).map((p) => <Ficha p={p} />)}
+        {[...PRODUCTOS].sort((a, b) => Number(!!b.bestseller) - Number(!!a.bestseller)).slice(0, 24).map((p) => <Ficha p={p} />)}
       </div>
+      <div class="centro" style="margin-top:2rem"><button class="btn btn-linea" type="button" id="mas" hidden>Cargar más fichas</button></div>
       <div id="sin" class="vacio" hidden>
         <p style="font-family:var(--f-titulo);font-size:1.3rem;color:var(--tinta)">Esa ficha no está en el archivo… todavía</p>
         <p>Escríbenos por WhatsApp: si está en el catálogo de la marca, te lo conseguimos.</p>
@@ -69,6 +70,10 @@ import { cop } from '../lib/format';
 </Base>
 
 <script>
+  import { cargarProductos, type ProdCliente } from '../lib/datos-cliente';
+  import { fichaHTML } from '../lib/ficha-html';
+  const TANDA = 36;
+  const base = document.documentElement.dataset.base || '/';
   const estado: Record<string, string> = { brand: '', cat: '', fam: '', gen: '' };
   const q = new URLSearchParams(location.search);
   for (const k of Object.keys(estado)) if (q.get(k)) estado[k] = q.get(k)!;
@@ -76,45 +81,70 @@ import { cop } from '../lib/format';
   const precio = document.getElementById('precio') as HTMLSelectElement;
   const orden = document.getElementById('orden') as HTMLSelectElement;
   const rejilla = document.getElementById('rejilla')!;
-  const fichas = [...rejilla.querySelectorAll<HTMLElement>('.ficha')];
-  const original = [...fichas];
+  const mas = document.getElementById('mas') as HTMLButtonElement;
   if (q.get('q')) buscar.value = q.get('q')!;
+  if (q.get('max')) precio.value = q.get('max')!;
   if (location.hash === '#buscar') setTimeout(() => buscar.focus(), 100);
 
-  const norm = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
-    .replace(/yambal|jambal/g, 'yanbal').replace(/kayak/g, 'kaiak');
+  const norm = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+    .replace(/yambal|jambal/g, 'yanbal').replace(/kayak/g, 'kaiak').replace(/esencial/g, 'essencial');
 
-  function aplicar() {
+  let todos: ProdCliente[] = [];
+  let lista: ProdCliente[] = [];
+  let mostrados = 0;
+  const textos = new Map<string, string>();
+
+  function pintarChips() {
     document.querySelectorAll<HTMLElement>('[data-grupo]').forEach((g) =>
       g.querySelectorAll<HTMLElement>('.chip').forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.v === estado[g.dataset.grupo!]))));
-    const t = norm(buscar.value.trim());
-    const max = Number(precio.value) || Infinity;
-    let n = 0;
-    for (const f of fichas) {
-      const d = f.dataset;
-      const ok = (!estado.brand || d.brand === estado.brand) && (!estado.cat || d.cat === estado.cat) &&
-        (!estado.fam || d.fam === estado.fam) && (!estado.gen || d.gen === estado.gen || (estado.gen !== 'unisex' && d.gen === 'unisex')) &&
-        Number(d.precio) <= max && (!t || t.split(/\s+/).every((w) => norm(d.texto!).includes(w)));
-      f.hidden = !ok; if (ok) n++;
-    }
-    const ord = orden.value;
-    const lista = ord ? [...fichas].sort((a, b) => {
-      const pa = Number(a.dataset.precio), pb = Number(b.dataset.precio);
-      if (ord === 'asc') return pa - pb;
-      if (ord === 'desc') return pb - pa;
-      const sa = a.querySelector('.sello-ahorro')?.textContent || '0', sb = b.querySelector('.sello-ahorro')?.textContent || '0';
-      return parseInt(sb.replace(/\D/g, '')) - parseInt(sa.replace(/\D/g, ''));
-    }) : original;
-    lista.forEach((f) => rejilla.appendChild(f));
-    document.getElementById('n')!.textContent = String(n);
-    document.getElementById('sin')!.hidden = n > 0;
   }
-  document.querySelectorAll<HTMLElement>('[data-grupo]').forEach((g) => g.addEventListener('click', (e) => {
-    const c = (e.target as HTMLElement).closest<HTMLElement>('.chip'); if (!c) return;
-    estado[g.dataset.grupo!] = c.dataset.v!; aplicar();
-  }));
-  buscar.addEventListener('input', aplicar); precio.addEventListener('change', aplicar); orden.addEventListener('change', aplicar);
-  aplicar();
+  function aplicar() {
+    pintarChips();
+    const t = norm(buscar.value.trim());
+    const palabras = t ? t.split(/\s+/) : [];
+    const max = Number(precio.value) || Infinity;
+    lista = todos.filter((p) =>
+      (!estado.brand || p.brand === estado.brand) && (!estado.cat || p.category === estado.cat) &&
+      (!estado.fam || p.family === estado.fam) &&
+      (!estado.gen || p.gender === estado.gen || (estado.gen !== 'unisex' && p.gender === 'unisex')) &&
+      p.price <= max && palabras.every((w) => textos.get(p.id)!.includes(w)));
+    const o = orden.value;
+    if (o === 'asc') lista.sort((a, b) => a.price - b.price);
+    else if (o === 'desc') lista.sort((a, b) => b.price - a.price);
+    else if (o === 'ahorro') lista.sort((a, b) => (b.priceList - b.price) - (a.priceList - a.price));
+    else lista.sort((a, b) => Number(!!b.bestseller) - Number(!!a.bestseller) || Number(!!b.promo) - Number(!!a.promo));
+    rejilla.innerHTML = '';
+    mostrados = 0;
+    tanda();
+    document.getElementById('n')!.textContent = String(lista.length);
+    document.getElementById('sin')!.hidden = lista.length > 0;
+    const u = new URL(location.href);
+    for (const [k, v] of Object.entries(estado)) v ? u.searchParams.set(k, v) : u.searchParams.delete(k);
+    buscar.value ? u.searchParams.set('q', buscar.value) : u.searchParams.delete('q');
+    history.replaceState(null, '', u);
+  }
+  function tanda() {
+    const trozo = lista.slice(mostrados, mostrados + TANDA);
+    rejilla.insertAdjacentHTML('beforeend', trozo.map((p) => fichaHTML(p, base)).join(''));
+    mostrados += trozo.length;
+    mas.hidden = mostrados >= lista.length;
+    mas.textContent = `Cargar más fichas (${lista.length - mostrados})`;
+  }
+  mas.addEventListener('click', tanda);
+  new IntersectionObserver((es) => es[0].isIntersecting && !mas.hidden && tanda(), { rootMargin: '400px' }).observe(mas);
+
+  cargarProductos().then((ps) => {
+    todos = ps;
+    for (const p of ps) textos.set(p.id, norm(`${p.name} ${p.line} ${p.brand} ${p.family ?? ''} ${p.category} cod ${p.code} ${p.code}`));
+    document.querySelectorAll<HTMLElement>('[data-grupo]').forEach((g) => g.addEventListener('click', (e) => {
+      const c = (e.target as HTMLElement).closest<HTMLElement>('.chip'); if (!c) return;
+      estado[g.dataset.grupo!] = c.dataset.v!; aplicar();
+    }));
+    let t: number | undefined;
+    buscar.addEventListener('input', () => { clearTimeout(t); t = window.setTimeout(aplicar, 150); });
+    precio.addEventListener('change', aplicar); orden.addEventListener('change', aplicar);
+    aplicar();
+  });
 </script>
 
 <style>

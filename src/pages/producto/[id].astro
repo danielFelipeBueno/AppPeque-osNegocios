@@ -1,8 +1,9 @@
 ---
 import Base from '../../layouts/Base.astro';
 import Ficha from '../../components/Ficha.astro';
-import { PRODUCTOS, MARCAS, CATEGORIAS, FAMILIAS, ahorro, ahorroPct, numFicha, type Producto } from '../../data/catalogo';
-import { NEGOCIO, PROMOS, CICLO } from '../../data/config';
+import { PRODUCTOS, MARCAS, CATEGORIAS, FAMILIAS, ahorro, ahorroPct, numFicha, nombreVariante, type Producto } from '../../data/catalogo';
+import { NEGOCIO, PROMOS, CICLO, CATALOGOS } from '../../data/config';
+import fs from 'node:fs';
 import { botellaSVG } from '../../lib/botella';
 import { cop, url } from '../../lib/format';
 
@@ -11,7 +12,9 @@ export function getStaticPaths() {
 }
 const { p } = Astro.props as { p: Producto };
 const marca = MARCAS[p.brand];
-const relacionados = PRODUCTOS.filter((x) => x.id !== p.id && (p.family ? x.family === p.family : x.category === p.category)).slice(0, 4);
+const imgPagina = p.page && fs.existsSync(`public/catalogo/${p.brand}/${p.page}.webp`) ? url(`catalogo/${p.brand}/${p.page}.webp`) : null;
+const cat = CATALOGOS[p.brand];
+const relacionados = PRODUCTOS.filter((x) => x.id !== p.id && x.category === p.category && (p.family ? x.family === p.family : x.line === p.line || x.brand === p.brand)).sort((a, b) => Number(!!b.bestseller) - Number(!!a.bestseller)).slice(0, 4);
 const ld = {
   '@context': 'https://schema.org', '@type': 'Product', name: p.name, description: p.desc,
   brand: { '@type': 'Brand', name: marca.nombre }, category: CATEGORIAS[p.category], sku: p.id,
@@ -19,7 +22,7 @@ const ld = {
 };
 const waTexto = `¡Hola Alejandría! Tengo una pregunta sobre ${p.name} (${marca.nombre}) 📚`;
 ---
-<Base title={`${p.name} ${marca.nombre} ${p.size}: precio y pedido en Bogotá | Alejandría`} description={`${p.name} de ${marca.nombre} a ${cop(p.price)} (catálogo ${cop(p.priceList)}). ${p.desc} Pide por WhatsApp, envío gratis desde ${cop(PROMOS.envioGratisDesde)}.`} jsonld={ld}>
+<Base title={`${p.name} ${marca.nombre}${p.size ? ' ' + p.size : ''}: precio y pedido en Bogotá | Alejandría`} description={`${p.name} de ${marca.nombre} a ${cop(p.price)} (catálogo ${cop(p.priceList)}). ${p.desc} Pide por WhatsApp, envío gratis desde ${cop(PROMOS.envioGratisDesde)}.`} jsonld={ld}>
   <div class="envoltura migas"><a href={url()}>Inicio</a> / <a href={url(p.brand)}>{marca.nombre}</a> / {p.name}</div>
   <section class="seccion" style="padding-top:1.5rem">
     <div class="envoltura pdp">
@@ -32,19 +35,36 @@ const waTexto = `¡Hola Alejandría! Tengo una pregunta sobre ${p.name} (${marca
         <a class="ficha-marca" href={url(p.brand)} style="text-decoration:none">{marca.nombre} · {p.line}</a>
         <h1>{p.name}</h1>
         <p class="lead" style="font-size:1.1rem">{p.desc}</p>
+        {p.promo && <p class="promo-pdp">✦ {p.promo} en el catálogo oficial</p>}
+        {p.isKit && p.includes.length > 0 && (
+          <div class="incluye"><span class="mono">Este kit incluye</span><ul>{p.includes.map((i) => <li>{i}</li>)}</ul></div>
+        )}
+        {p.notes && <p class="notas"><span class="mono">{p.category === 'perfumeria' ? 'Notas' : 'Destacado'}</span> {p.notes}</p>}
         <dl class="datos">
-          <div><dt>Contenido</dt><dd>{p.size}</dd></div>
+          <div><dt>Código</dt><dd>{p.code}</dd></div>
+          {p.size && <div><dt>Contenido</dt><dd>{p.size}</dd></div>}
           <div><dt>Categoría</dt><dd>{CATEGORIAS[p.category]}</dd></div>
           {p.family && <div><dt>Familia olfativa</dt><dd>{FAMILIAS[p.family]}</dd></div>}
           <div><dt>Para</dt><dd>{{ ella: 'Ella', el: 'Él', unisex: 'Todos' }[p.gender]}</dd></div>
         </dl>
         <div class="pdp-precio">
-          <div><span class="mono">Precio catálogo</span><s>{cop(p.priceList)}</s></div>
+          {p.priceRegular && <div><span class="mono">Precio regular</span><s>{cop(p.priceRegular)}</s></div>}
+          <div><span class="mono">Catálogo {marca.termino} vigente</span><s>{cop(p.priceList)}</s></div>
           <div><span class="mono">Precio Alejandría</span><strong>{cop(p.price)}</strong></div>
           <div class="ahorra">Ahorras {cop(ahorro(p))}</div>
         </div>
+        {p.variants && (
+          <fieldset class="variantes" data-variantes>
+            <legend class="mono">Elige {nombreVariante(p)} · {p.variants.length} opciones</legend>
+            <div class="chips-var">
+              {p.variants.map((v, i) => (
+                <label class="var"><input type="radio" name="variante" value={v.code} checked={i === 0} /><span>{v.label}</span></label>
+              ))}
+            </div>
+          </fieldset>
+        )}
         <div class="pdp-cta">
-          <button class="btn btn-primario btn-bloque" type="button" data-agregar={p.id}>Agregar a mi pedido</button>
+          <button class="btn btn-primario btn-bloque" type="button" data-agregar={p.id} data-variante={p.variants?.[0]?.code}>Agregar a mi pedido</button>
           <a class="btn btn-linea btn-bloque" href={`https://wa.me/${NEGOCIO.whatsapp}?text=${encodeURIComponent(waTexto)}`} target="_blank" rel="noopener">Preguntar por WhatsApp</a>
         </div>
         <p class="garantias">✓ Original y sellado · ✓ Pago contraentrega o Nequi · ✓ Envío gratis desde {cop(PROMOS.envioGratisDesde)}</p>
@@ -52,6 +72,19 @@ const waTexto = `¡Hola Alejandría! Tengo una pregunta sobre ${p.name} (${marca
       </div>
     </div>
   </section>
+  {imgPagina && (
+    <section class="seccion" style="padding-top:0">
+      <div class="envoltura pagina-cat">
+        <div>
+          <p class="antetitulo">Así aparece en el catálogo</p>
+          <h2>Página {p.page} · {cat.nombre}</h2>
+          <p>Compruébalo tú misma: es el mismo producto y el mismo código del catálogo oficial de {marca.nombre}. Nuestro precio está por debajo del que ves ahí.</p>
+          <a class="btn btn-linea btn-peq" href={cat.url} target="_blank" rel="noopener">Abrir el catálogo completo</a>
+        </div>
+        <a href={imgPagina} target="_blank" rel="noopener"><img src={imgPagina} alt={`Página ${p.page} del catálogo ${cat.nombre}`} loading="lazy" width="600" /></a>
+      </div>
+    </section>
+  )}
   {relacionados.length > 0 && (
     <section class="seccion" style="padding-top:0">
       <div class="envoltura">
@@ -61,8 +94,16 @@ const waTexto = `¡Hola Alejandría! Tengo una pregunta sobre ${p.name} (${marca
       </div>
     </section>
   )}
-  <div class="cta-fija"><button class="btn btn-primario btn-bloque" type="button" data-agregar={p.id}>Agregar · {cop(p.price)}</button></div>
+  <div class="cta-fija"><button class="btn btn-primario btn-bloque" type="button" data-agregar={p.id} data-variante={p.variants?.[0]?.code}>Agregar · {cop(p.price)}</button></div>
 </Base>
+
+<script>
+  const fs = document.querySelector('[data-variantes]');
+  fs?.addEventListener('change', (e) => {
+    const v = (e.target as HTMLInputElement).value;
+    document.querySelectorAll<HTMLElement>('[data-agregar]').forEach((b) => { if (b.closest('.rejilla')) return; b.dataset.variante = v; });
+  });
+</script>
 
 <style>
   .pdp { display: grid; gap: 2.5rem; }
@@ -84,6 +125,20 @@ const waTexto = `¡Hola Alejandría! Tengo una pregunta sobre ${p.name} (${marca
   .ahorra { background: #eef1e8; color: #4a5a3c; font-weight: 700; padding: .4rem .8rem; border-radius: 999px; font-size: .9rem; }
   .pdp-cta { display: grid; gap: .7rem; margin: 1.5rem 0 1rem; }
   .garantias { font-size: .88rem; color: var(--tinta-2); }
+  .variantes { border: 0; padding: 0; margin: 1.2rem 0 0; }
+  .variantes legend { color: var(--tinta-suave); margin-bottom: .5rem; }
+  .chips-var { display: flex; flex-wrap: wrap; gap: .45rem; max-height: 220px; overflow-y: auto; }
+  .var input { position: absolute; opacity: 0; pointer-events: none; }
+  .var span { display: inline-block; padding: .5rem .9rem; border-radius: 999px; border: 1.5px solid rgba(30,42,68,.2); background: var(--papel); font-size: .92rem; cursor: pointer; }
+  .var input:checked + span { background: var(--tinta); color: var(--pergamino); border-color: var(--tinta); }
+  .var input:focus-visible + span { outline: 3px solid var(--oro); }
+  .promo-pdp { display: inline-block; background: var(--tinta); color: var(--oro-claro); padding: .35rem .8rem; border-radius: 999px; font-weight: 600; font-size: .9rem; }
+  .incluye { background: var(--papel); border-radius: var(--r); padding: .9rem 1.1rem; margin: 1rem 0; border-left: 4px solid var(--oro); }
+  .incluye ul { margin: .4rem 0 0; padding-left: 1.2rem; }
+  .incluye .mono, .notas .mono { color: var(--tinta-suave); font-size: .7rem; margin-right: .4rem; }
+  .pagina-cat { display: grid; gap: 2rem; align-items: center; background: var(--papel); border-radius: var(--r-lg); padding: clamp(1.2rem, 3vw, 2.5rem); box-shadow: var(--sombra); }
+  @media (min-width: 860px) { .pagina-cat { grid-template-columns: 1fr 1fr; } }
+  .pagina-cat img { width: 100%; max-width: 420px; height: auto; margin-inline: auto; border-radius: 8px; box-shadow: var(--sombra-alta); transform: rotate(1.5deg); }
   .cta-fija { position: fixed; left: 0; right: 0; bottom: var(--barra-inf); padding: .6rem 1rem; background: rgba(245,238,226,.95); backdrop-filter: blur(8px); border-top: 1px solid rgba(30,42,68,.1); z-index: 44; }
   @media (min-width: 960px) { .cta-fija { display: none; } }
 </style>

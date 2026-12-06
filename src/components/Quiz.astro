@@ -62,7 +62,7 @@ const conModo = quiz.id === 'oraculo';
 
 <script>
   import { QUIZZES, perfilRitual, type Quiz, type Perfil } from '../data/quizzes';
-  import { PRODUCTOS } from '../data/catalogo';
+  import { cargarProductos } from '../lib/datos-cliente';
   import { dibujarTarjeta, compartirTarjeta, descargar } from '../lib/tarjeta';
   import { enlaceWA } from '../lib/carrito-cliente';
   import { fichaHTML } from '../lib/ficha-html';
@@ -182,12 +182,14 @@ const conModo = quiz.id === 'oraculo';
       // Productos recomendados
       const presu = Number(r.extra.presupuesto) || Infinity;
       const estilo = r.extra.estilo;
+      const PRODUCTOS = await cargarProductos();
       let prods = PRODUCTOS.filter((p) =>
         (!perfil.filtro.category || perfil.filtro.category.includes(p.category)) &&
         (!perfil.filtro.family || (p.family && perfil.filtro.family.includes(p.family))) &&
         (!estilo || estilo === 'unisex' || p.gender === estilo || p.gender === 'unisex'));
       if (presu !== Infinity) { const bajo = prods.filter((p) => p.price <= presu); if (bajo.length) prods = bajo; }
       if (!prods.length) prods = PRODUCTOS.filter((p) => p.bestseller);
+      prods = [...prods].sort((a, b) => Number(!!b.bestseller) - Number(!!a.bestseller) || Number(!!a.isKit) - Number(!!b.isKit));
       $('[data-res-productos]').innerHTML = prods.slice(0, 4).map((p) => fichaHTML(p, base)).join('');
 
       // Enlaces
